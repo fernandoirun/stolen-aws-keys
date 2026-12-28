@@ -92,7 +92,7 @@ Por eso las búsquedas no mandan mensajes. Cada una deja una línea en un índic
 
 Cuando una clave crea otra, CloudTrail apunta las dos. Una búsqueda guarda la lista de qué clave o sesión salió de cuál, y el aviso la recorre hacia atrás hasta la clave robada. Por eso lo que hace `support-aws` en Sídney sale en el caso de la clave de las fotos.
 
-En 2018 Splunk preparó un robo en una empresa inventada, para una competición, y publicó los registros. En ellos, la clave filtrada hizo 9 llamadas y la sesión que el ladrón pidió con ella hizo 637. Un aviso que solo mirara la clave habría visto 9 de esas 646 llamadas.
+En 2018 Splunk preparó un robo en una empresa inventada, para una competición, y más tarde publicó los registros. En ellos, la clave filtrada hizo 9 llamadas y la sesión que el ladrón pidió con ella hizo 637. Un aviso que solo mirara la clave habría visto 9 de esas 646 llamadas.
 
 [`family`](family)
 

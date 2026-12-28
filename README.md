@@ -92,7 +92,7 @@ So the searches send no messages. Each one leaves a line in an index, with a wei
 
 When a key creates another one, CloudTrail writes down both. A search keeps a list of which key or session came from which, and the alert follows that list back to the stolen key. That is why what `support-aws` does in Sydney appears in the case of the photo key.
 
-In 2018 Splunk staged a theft in an invented company, for a competition, and published the logs. In them the leaked key made 9 calls and the session it asked for made 637. An alert that only watched the key would have seen 9 of those 646 calls.
+In 2018 Splunk staged a theft in an invented company, for a competition, and later published the logs. In them the leaked key made 9 calls and the session it asked for made 637. An alert that only watched the key would have seen 9 of those 646 calls.
 
 [`family`](family)
 
