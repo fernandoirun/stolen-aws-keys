@@ -1,0 +1,69 @@
+[
+  {"case": "Everything a thief made with the website's key, in the order it was made", "key": "AKIAWEBPHOTOSEXAMPLE",
+   "family": [
+     ["ASIASTOLENDAYEXAMPLE", "AKIAWEBPHOTOSEXAMPLE", "GetSessionToken", "web-photos", 50],
+     ["AKIATHIEFMADEEXAMPLE", "AKIAWEBPHOTOSEXAMPLE", "CreateAccessKey", "support-aws", 49],
+     ["ACCATHIEFAI22EXAMPLE", "AKIAWEBPHOTOSEXAMPLE", "CreateServiceSpecificCredential", "support-aws", 48],
+     ["password of support-aws", "AKIAWEBPHOTOSEXAMPLE", "CreateLoginProfile", "support-aws", 47],
+     ["ASIATHIEFWEB2EXAMPLE", "password of support-aws", "signed in to the console", "support-aws", 46],
+     ["ASIAROLEHOP22EXAMPLE", "AKIATHIEFMADEEXAMPLE", "AssumeRole", "finance-reports", 45],
+     ["AKIATHIEFKEY2EXAMPLE", "ASIATHIEFWEB2EXAMPLE", "CreateAccessKey", "support-aws", 44],
+     ["ASIAANATODAY2EXAMPLE", "ASIASOMEBODYEXAMPLE", "AssumeRole", "office-user", 43]],
+   "signals": [],
+   "commands": [
+     "aws iam update-access-key --user-name web-photos --access-key-id AKIAWEBPHOTOSEXAMPLE --status Inactive",
+     "aws iam put-user-policy --user-name web-photos --policy-name RevokeOldSessions --policy-document file://revoke-before-now.json",
+     "aws iam update-access-key --user-name support-aws --access-key-id AKIATHIEFMADEEXAMPLE --status Inactive",
+     "aws iam update-service-specific-credential --user-name support-aws --service-specific-credential-id ACCATHIEFAI22EXAMPLE --status Inactive",
+     "aws iam attach-user-policy --user-name support-aws --policy-arn arn:aws:iam::aws:policy/AWSDenyAll",
+     "aws iam put-role-policy --role-name finance-reports --policy-name RevokeOldSessions --policy-document file://revoke-before-now.json",
+     "aws iam update-access-key --user-name support-aws --access-key-id AKIATHIEFKEY2EXAMPLE --status Inactive"]},
+  {"case": "A role the thief made is denied everything. One of ours gets back who could use it, and then its sessions end", "key": "AKIATHIEFMADEEXAMPLE",
+   "family": [
+     ["role support-access", "AKIATHIEFMADEEXAMPLE", "CreateRole", "support-access", 30],
+     ["role reports", "AKIATHIEFMADEEXAMPLE", "UpdateAssumeRolePolicy", "reports", 29],
+     ["ASIAWITHSAML2EXAMPLE", "role reports", "AssumeRoleWithSAML", "reports", 28],
+     ["ASIAINCONSOL2EXAMPLE", "ASIAWITHSAML2EXAMPLE", "AssumeRole, then the console", "reports", 27]],
+   "signals": [
+     {"key": "AKIATHIEFMADEEXAMPLE", "who": "support-aws"}],
+   "commands": [
+     "aws iam update-access-key --user-name support-aws --access-key-id AKIATHIEFMADEEXAMPLE --status Inactive",
+     "aws iam attach-role-policy --role-name support-access --policy-arn arn:aws:iam::aws:policy/AWSDenyAll",
+     "aws iam update-assume-role-policy --role-name reports --policy-document file://who-could-use-it-before.json",
+     "aws iam put-role-policy --role-name reports --policy-name RevokeOldSessions --policy-document file://revoke-before-now.json"]},
+  {"case": "A key that is not in the register: the name is the one AWS saw", "key": "AKIAOLDLAPTOPEXAMPLE",
+   "family": [],
+   "signals": [
+     {"key": "AKIAOLDLAPTOPEXAMPLE", "who": "forgotten", "noticed": 5},
+     {"key": "AKIATHIEFMADEEXAMPLE", "who": "support-aws"}],
+   "commands": [
+     "aws iam update-access-key --user-name forgotten --access-key-id AKIAOLDLAPTOPEXAMPLE --status Inactive"]},
+  {"case": "It starts in somebody's session: the rule goes on the role", "key": "ASIAANATODAY2EXAMPLE",
+   "family": [],
+   "signals": [
+     {"key": "ASIAANATODAY2EXAMPLE", "who": "office-user"}],
+   "commands": [
+     "aws iam put-role-policy --role-name office-user --policy-name RevokeOldSessions --policy-document file://revoke-before-now.json"]},
+  {"case": "It starts with a password", "key": "password of maria",
+   "family": [
+     ["ASIATHIEFWEB2EXAMPLE", "password of maria", "signed in to the console", "maria", 20]],
+   "signals": [],
+   "commands": [
+     "aws iam attach-user-policy --user-name maria --policy-arn arn:aws:iam::aws:policy/AWSDenyAll",
+     "aws iam put-user-policy --user-name maria --policy-name RevokeOldSessions --policy-document file://revoke-before-now.json"]},
+  {"case": "The root user: no rule can be put on it", "key": "AKIAROOTKEY22EXAMPLE",
+   "family": [
+     ["ASIASTOLENDAYEXAMPLE", "AKIAROOTKEY22EXAMPLE", "GetSessionToken", "the root user", 20],
+     ["AKIATHIEFMADEEXAMPLE", "AKIAROOTKEY22EXAMPLE", "CreateAccessKey", "support-aws", 19]],
+   "signals": [
+     {"key": "AKIAROOTKEY22EXAMPLE", "who": "the root user"}],
+   "commands": [
+     "Sign in as the root user and make the key inactive there. Its sessions end by themselves within an hour",
+     "aws iam update-access-key --user-name support-aws --access-key-id AKIATHIEFMADEEXAMPLE --status Inactive"]},
+  {"case": "A session from last week ended by itself: nothing to do", "key": "AKIAWEBPHOTOSEXAMPLE",
+   "family": [
+     ["ASIASTOLENDAYEXAMPLE", "AKIAWEBPHOTOSEXAMPLE", "GetSessionToken", "web-photos", 10000]],
+   "signals": [],
+   "commands": [
+     "aws iam update-access-key --user-name web-photos --access-key-id AKIAWEBPHOTOSEXAMPLE --status Inactive"]}
+]

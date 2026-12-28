@@ -1,0 +1,20 @@
+[
+  {"case": "One strong signal is enough", "cases": {"AKIAWEBPHOTOSEXAMPLE": 2},
+   "signals": [{"signal": "used from the wrong place", "weight": 2, "key": "AKIAWEBPHOTOSEXAMPLE"}]},
+  {"case": "One weak signal is not, however many times it is noticed", "cases": {},
+   "signals": [{"signal": "looking around", "weight": 1, "key": "AKIACIDEPLOY2EXAMPLE"}, {"signal": "looking around", "weight": 1, "key": "AKIACIDEPLOY2EXAMPLE", "noticed": 40}]},
+  {"case": "Two different weak ones are", "cases": {"AKIACIDEPLOY2EXAMPLE": 2},
+   "signals": [{"signal": "looking around", "weight": 1, "key": "AKIACIDEPLOY2EXAMPLE", "noticed": 2000}, {"signal": "a new way in", "weight": 1, "key": "AKIACIDEPLOY2EXAMPLE"}]},
+  {"case": "Two weak ones about two different keys are not", "cases": {},
+   "signals": [{"signal": "looking around", "weight": 1, "key": "AKIACIDEPLOY2EXAMPLE"}, {"signal": "a new way in", "weight": 1, "key": "ASIAANATODAY2EXAMPLE"}]},
+  {"case": "Unless one key came out of the other, even three steps away", "cases": {"AKIAWEBPHOTOSEXAMPLE": 3},
+   "signals": [{"signal": "a new way in", "weight": 1, "key": "AKIAWEBPHOTOSEXAMPLE"}, {"signal": "looking around", "weight": 1, "key": "ASIATHIEFWEB2EXAMPLE"}, {"signal": "something we never use", "weight": 1, "key": "AKIATHIEFKEY2EXAMPLE"}]},
+  {"case": "Nothing new for three hours: whoever is on call already knows", "cases": {},
+   "signals": [{"signal": "used from the wrong place", "weight": 2, "key": "AKIAWEBPHOTOSEXAMPLE", "noticed": 180}]},
+  {"case": "Monday's false alarm does not hide Thursday's theft", "cases": {"AKIAWEBPHOTOSEXAMPLE": 2},
+   "signals": [{"signal": "used from the wrong place", "weight": 2, "key": "AKIAWEBPHOTOSEXAMPLE", "noticed": 4300}, {"signal": "used from the wrong place", "weight": 2, "key": "AKIAWEBPHOTOSEXAMPLE", "noticed": 5}]},
+  {"case": "It does when something new happens", "cases": {"AKIAWEBPHOTOSEXAMPLE": 4},
+   "signals": [{"signal": "used from the wrong place", "weight": 2, "key": "AKIAWEBPHOTOSEXAMPLE", "noticed": 1500}, {"signal": "it is not over yet", "weight": 2, "key": "ASIASTOLENDAYEXAMPLE", "noticed": 5}]},
+  {"case": "A session asked for this week that outlives an ordinary key change: a false alarm we accept", "cases": {"AKIAWEBPHOTOSEXAMPLE": 2},
+   "signals": [{"signal": "a new way in", "weight": 1, "key": "AKIAWEBPHOTOSEXAMPLE", "noticed": 1500}, {"signal": "it is not over yet", "weight": 1, "key": "ASIASTOLENDAYEXAMPLE"}]}
+]

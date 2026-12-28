@@ -1,0 +1,5 @@
+access_key_id,iam_user,job,services,fixed_place
+AKIAWEBPHOTOSEXAMPLE,web-photos,The website saves customers' photos,s3,yes
+AKIABACKUPNASEXAMPLE,nas-backup,Nightly copy of the office NAS,s3 sts,yes
+AKIACIDEPLOY2EXAMPLE,ci-deploy,GitHub Actions publishes the website,s3 cloudfront sts,no
+AKIASPAREKEYSEXAMPLE,old-invoices,decoy,,no

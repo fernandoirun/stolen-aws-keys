@@ -1,0 +1,18 @@
+{
+  "title": "Outside its job",
+  "says": "A key with a fixed place is used from an address that is not written down for it, or any key is used for a service that is not in its line of the register. The decoy key and the keys that are in no line at all come out here too.",
+  "false_alarms": "The server or the office changed address, somebody gave the key a second job, or a new key was never written down. Correct key_register.csv or key_places.csv.",
+  "attack": [
+    "T1078.004"
+  ],
+  "spoil": [
+    ["isnull(place), \"used", "isnotnull(place), \"used"],
+    ["fixed_place=\"yes\" AND ", ""],
+    ["NOT like(", "like("],
+    ["AND 'userIdentity.type'!=\"Root\"", ""],
+    ["access_key_id AS key, network", "network"],
+    ["(isnull(job) AND", "(isnotnull(job) AND"],
+    ["job=\"decoy\", \"the decoy", "job=\"nothing\", \"the decoy"],
+    ["=AKIA*", "=*"]
+  ]
+}

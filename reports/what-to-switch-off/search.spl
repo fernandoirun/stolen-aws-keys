@@ -1,0 +1,27 @@
+| makeresults
+| eval born="$key$", how="the first one"
+| inputlookup append=true key_family
+| rename born AS key
+| `oldest_ancestor`
+| where root="$key$" AND (key=root OR NOT like(key, "ASIA%") OR born_at>relative_time(now(), "-2d"))
+| lookup key_register access_key_id AS root OUTPUT iam_user
+| join type=left root
+    [ search `signals` signal=* earliest=-90d
+    | stats latest(who) AS seen_as BY key
+    | rename key AS root ]
+| eval victim=coalesce(iam_user, seen_as, if(like(root, "password of %"), replace(root, "password of ", ""), "USER")),
+    belongs_to=coalesce(belongs_to, victim)
+| eval command=case(
+        belongs_to="the root user", "Sign in as the root user and make the key inactive there. Its sessions end by themselves within an hour",
+        like(key, "AKIA%"), "aws iam update-access-key --user-name ".belongs_to." --access-key-id ".key." --status Inactive",
+        like(key, "ACCA%"), "aws iam update-service-specific-credential --user-name ".belongs_to." --service-specific-credential-id ".key." --status Inactive",
+        how="CreateRole", "aws iam attach-role-policy --role-name ".belongs_to." --policy-arn arn:aws:iam::aws:policy/AWSDenyAll",
+        how="UpdateAssumeRolePolicy", "aws iam update-assume-role-policy --role-name ".belongs_to." --policy-document file://who-could-use-it-before.json",
+        like(how, "AssumeRole%") OR (key=root AND like(key, "ASIA%")), "aws iam put-role-policy --role-name ".belongs_to." --policy-name RevokeOldSessions --policy-document file://revoke-before-now.json",
+        belongs_to=victim AND like(key, "ASIA%"), "aws iam put-user-policy --user-name ".belongs_to." --policy-name RevokeOldSessions --policy-document file://revoke-before-now.json",
+        true(), "aws iam attach-user-policy --user-name ".belongs_to." --policy-arn arn:aws:iam::aws:policy/AWSDenyAll")
+| eval since=if(key=root, 0, tonumber(born_at))
+| stats min(since) AS since, values(key) AS what, values(how) AS how BY command
+| sort 0 since
+| eval since=if(since=0, "", strftime(since, "%Y-%m-%d %H:%M:%S %Z"))
+| table what, how, since, command

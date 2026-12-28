@@ -1,0 +1,8 @@
+`cloudtrail` `arrived(10m)`
+    eventName IN (StopLogging, DeleteTrail, UpdateTrail, PutEventSelectors)
+    OR (eventSource=guardduty.amazonaws.com eventName IN (
+        DeleteDetector, UpdateDetector, CreateFilter, UpdateFilter, CreateIPSet, UpdateIPSet, CreateTrustedEntitySet, UpdateTrustedEntitySet,
+        DisassociateFromAdministratorAccount))
+| `normalise`
+| eval signal="the logs were touched", weight=2
+| `signal`

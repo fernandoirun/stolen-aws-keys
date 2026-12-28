@@ -1,0 +1,21 @@
+{
+  "title": "Looking around",
+  "says": "One long-lived key asks eight different questions within an hour, or any key is refused five different things. Someone is finding out what it can do.",
+  "false_alarms": "An inventory tool, or a developer trying out permissions. A program with one mistake repeats the same refusal and stays quiet.",
+  "attack": [
+    "T1580",
+    "T1087.004",
+    "T1526"
+  ],
+  "spoil": [
+    ["arrived(60m)", "arrived(10m)"],
+    [" NOT userIdentity.invokedBy=*", ""],
+    [">=8", ">=9"],
+    [">=8", ">=2"],
+    [">=5", ">=6"],
+    [">=5", ">=2"],
+    ["match(key, \"^AKIA\") AND ", ""],
+    ["dc(refused)", "count(refused)"],
+    ["dc(looked)", "count(looked)"]
+  ]
+}

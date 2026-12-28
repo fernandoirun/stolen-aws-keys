@@ -1,0 +1,23 @@
+{
+  "title": "One case per theft",
+  "says": "Everything noticed about a key and the keys that came out of it, in one line. It goes off when the weights add up to two, again if something of a new kind happens, and every four hours while it goes on.",
+  "every": "3-58/5 * * * *",
+  "earliest": "-7d",
+  "silence": {
+    "fields": [
+      "root",
+      "signals"
+    ],
+    "for": "4h"
+  },
+  "severity": 5,
+  "spoil": [
+    ["weight>=2", "weight>=3"],
+    ["weight>=2", "weight>=1"],
+    ["`oldest_ancestor`", "eval root=key"],
+    ["\"-1h\"", "\"-1d\""],
+    ["max(_time) AS noticed", "min(_time) AS noticed"],
+    ["max(weight) AS weight, values(key)", "sum(weight) AS weight, values(key)"],
+    ["BY root, signal", "BY root"]
+  ]
+}

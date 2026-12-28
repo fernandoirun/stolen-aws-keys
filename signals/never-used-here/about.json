@@ -1,0 +1,17 @@
+{
+  "title": "Something we never use",
+  "says": "A change in a service or a region where the company has nothing, or passwords read from one: servers in Sydney, calls to an AI model.",
+  "false_alarms": "The first day of a new service. Add it to what_we_use.csv, and to the services of the key in key_register.csv: if it is in neither, the two together are enough for the alert.",
+  "attack": [
+    "T1535",
+    "T1496"
+  ],
+  "spoil": [
+    [", region AS awsRegion", ""],
+    ["NOT match(eventName, \"^(Get|List|Describe|Lookup|Search|Head)\")", "true()"],
+    ["SecretValue|", ""],
+    ["|^GetParameter", ""],
+    [" NOT userIdentity.invokedBy=*", ""],
+    ["isnull(used)", "isnotnull(used)"]
+  ]
+}

@@ -1,0 +1,82 @@
+<form version="1.1" theme="light">
+  <label>Cases</label>
+  <description>One line for each stolen key. Click on it to see what to switch off and everything it did.</description>
+  <fieldset submitButton="false" autoRun="true">
+    <input type="time" token="when">
+      <label>Noticed in</label>
+      <default><earliest>-7d@h</earliest><latest>now</latest></default>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <table>
+        <search>
+          <query><![CDATA[
+`signals` signal=*
+| `oldest_ancestor`
+| makemv delim=", " did
+| stats min(first_seen) AS started, max(last_seen) AS last_seen, max(weight) AS weight, values(who) AS who,
+    values(came_from) AS from, values(did) AS did BY root, signal
+| stats min(started) AS started, max(last_seen) AS last_seen, sum(weight) AS weight, values(who) AS who, values(signal) AS signals,
+    values(from) AS from, values(did) AS did BY root
+| where weight>=2
+| sort 0 - started
+| lookup key_register access_key_id AS root OUTPUT job
+| foreach started last_seen [ eval <<FIELD>>=strftime(<<FIELD>>, "%Y-%m-%d %H:%M %Z") ]
+| table root, job, signals, from, who, did, started, last_seen
+| rename root AS "stolen key", job AS "what it was for", last_seen AS "last seen"
+          ]]></query>
+          <earliest>$when.earliest$</earliest>
+          <latest>$when.latest$</latest>
+        </search>
+        <option name="drilldown">row</option>
+        <drilldown><set token="key">$row.stolen key$</set></drilldown>
+      </table>
+    </panel>
+  </row>
+  <row depends="$key$">
+    <panel>
+      <title>What to switch off, for $key$</title>
+      <table>
+        <search>
+          <query><![CDATA[| savedsearch "Key Watch - What to switch off" key="$key$"]]></query>
+          <earliest>-1d</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="count">20</option>
+      </table>
+    </panel>
+  </row>
+  <row depends="$key$">
+    <panel>
+      <title>Everything it did, and everything done with what it left behind</title>
+      <table>
+        <search>
+          <query><![CDATA[
+`cloudtrail` userIdentity.accessKeyId=* NOT (eventSource=kms.amazonaws.com userIdentity.invokedBy=*)
+| `normalise`
+| `oldest_ancestor`
+| where root="$key$"
+| sort 0 _time
+| lookup key_places access_key_id AS key, network AS came_from OUTPUT place
+| eval from=coalesce(place, came_from),
+    about=mvappend('requestParameters.userName', 'requestParameters.newUserName', 'requestParameters.roleName', 'requestParameters.groupName',
+        'requestParameters.policyArn', 'requestParameters.roleArn', 'requestParameters.bucketName', 'requestParameters.name', 'requestParameters.instanceType', 'requestParameters.modelId'),
+    result=if(coalesce(errorCode, "success")="success", "it worked", errorCode), when=strftime(_time, "%b %d %H:%M:%S")
+| table when, from, who, key, call, result, about, awsRegion
+| rename awsRegion AS region
+          ]]></query>
+          <earliest>$when.earliest$</earliest>
+          <latest>$when.latest$</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="count">50</option>
+        <!-- An address that is not one of the places written down for that key -->
+        <format type="color" field="from">
+          <colorPalette type="expression">if(match(value, "^[0-9a-f.:]+$"), "#F8BE34", "#FFFFFF")</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>

@@ -1,0 +1,28 @@
+{
+  "title": "Who came from whom",
+  "says": "Keeps the list of keys, passwords and sessions, and which one each came from.",
+  "spoil": [
+    ["(NOT errorCode=* OR errorCode=success)", ""],
+    ["OR (userIdentity.type=IAMUser userIdentity.accessKeyId=ASIA*)", ""],
+    ["NOT (`identity_admins`) OR away=1 OR password_set_with=*\n    OR eventName IN (AssumeRole, AssumeRoleWithSAML, AssumeRoleWithWebIdentity, GetSessionToken, GetFederationToken)", "*"],
+    ["\n    OR eventName IN (AssumeRole, AssumeRoleWithSAML, AssumeRoleWithWebIdentity, GetSessionToken, GetFederationToken)", ""],
+    [" OR password_set_with=*", ""],
+    ["'userIdentity.type'=\"IAMUser\" AND like(key, \"ASIA%\"), \"password", "true(), \"password"],
+    ["OR (eventName=UpdateUser requestParameters.newUserName=*)", ""],
+    [" OR isnotnull('requestParameters.newUserName')", ""],
+    ["`away_from_its_place`", "eval away=0"],
+    ["`away_from_its_place`", "`oldest_ancestor` | eval away=if(root!=key AND like(root, \"AKIA%\"), 1, 0)"],
+    ["\":role/(.*/)?\"", "\":role/\""],
+    ["iam::\".recipientAccountId.\"", "iam::[0-9]*"],
+    [" AND isnull('userIdentity.invokedBy')", ""],
+    ["key=\"none\", \"role \".role, ", ""],
+    ["eventName=\"GetSigninToken\" AND 'userIdentity.type'=\"AssumedRole\", \"AssumeRole, then the console\",", ""],
+    ["| where born!=parent", ""],
+    ["| inputlookup append=true key_family", ""],
+    ["| where isnull(job) AND", "| where"],
+    [" AND born_at>relative_time(now(), \"-90d\")", ""],
+    ["\"-90d\"", "\"-2d\""],
+    ["| where isnull(about_role) OR somebody_made_it>0", ""],
+    ["if(how=\"signed in to the console\", 1, 0)", "0"]
+  ]
+}

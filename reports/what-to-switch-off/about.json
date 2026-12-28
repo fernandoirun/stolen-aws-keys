@@ -1,0 +1,19 @@
+{
+  "title": "What to switch off",
+  "says": "Every key, password, session and role that came out of a key, with what stops each one. Ask with: | savedsearch \"Key Watch - What to switch off\" key=AKIA...",
+  "spoil": [
+    ["`oldest_ancestor`", "eval root=key"],
+    [" AND (key=root OR NOT like(key, \"ASIA%\") OR born_at>relative_time(now(), \"-2d\"))", ""],
+    ["coalesce(iam_user, seen_as,", "coalesce(iam_user,"],
+    ["coalesce(iam_user, seen_as,", "coalesce(seen_as,"],
+    ["latest(who) AS seen_as BY key", "latest(who) AS seen_as, latest(key) AS key"],
+    ["belongs_to=\"the root user\"", "belongs_to=\"Root\""],
+    ["like(key, \"ACCA%\")", "like(key, \"nothing\")"],
+    ["how=\"CreateRole\"", "how=\"nothing\""],
+    ["how=\"UpdateAssumeRolePolicy\"", "how=\"nothing\""],
+    ["like(how, \"AssumeRole%\") OR ", ""],
+    [" OR (key=root AND like(key, \"ASIA%\"))", ""],
+    ["belongs_to=victim AND ", ""],
+    ["| sort 0 since", ""]
+  ]
+}

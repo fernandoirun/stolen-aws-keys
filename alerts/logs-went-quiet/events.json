@@ -1,0 +1,5 @@
+[
+  {"case": "The last event is an hour and a half old", "quiet": true, "calls": [{"as": "ana", "do": "s3:ListBuckets", "ago": 90}]},
+  {"case": "There has never been one", "quiet": true, "calls": []},
+  {"case": "One happened five minutes ago", "quiet": false, "calls": [{"as": "ana", "do": "s3:ListBuckets", "ago": 300}, {"as": "ana", "do": "s3:ListBuckets", "ago": 5}]}
+]

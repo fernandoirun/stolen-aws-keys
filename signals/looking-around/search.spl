@@ -1,0 +1,7 @@
+`cloudtrail` `arrived(60m)` userIdentity.accessKeyId=* NOT userIdentity.invokedBy=*
+| `normalise`
+| eval looked=if(match(eventName, "^(Get|List|Describe|Lookup|Search|Head)"), call, null()), refused=if(denied=1, call, null())
+| eventstats dc(looked) AS different_looks, dc(refused) AS different_refusals BY key
+| where (match(key, "^AKIA") AND different_looks>=8) OR different_refusals>=5
+| eval signal="looking around", weight=1
+| `signal`

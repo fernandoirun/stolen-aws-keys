@@ -1,0 +1,15 @@
+{
+  "title": "Found by others",
+  "says": "AWS attached its quarantine policy to the user, which it does when it finds a key in public, or GitHub checked whether a key it found in a repository still works.",
+  "false_alarms": "The caller chooses the program name that appears in the log, so anybody can pretend to be GitHub. Take that line as a hint. The quarantine does not stop the key: it forbids a list of actions, and changing what CloudTrail records is not on it.",
+  "attack": [
+    "T1552.001"
+  ],
+  "spoil": [
+    ["AWSCompromisedKeyQuarantine*", "AWSCompromisedKeyQuarantineV4"],
+    ["AWSCompromisedKeyQuarantine*", "*"],
+    ["arn:aws:iam::aws:policy/", "*"],
+    ["userAgent=\"*GHAS-AWS_KEYID-validation*\"", "userAgent=*"],
+    ["eventName=GetCallerIdentity", "eventName=nothing"]
+  ]
+}

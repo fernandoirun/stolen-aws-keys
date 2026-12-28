@@ -1,0 +1,7 @@
+`cloudtrail` `arrived(10m)` userIdentity.accessKeyId=* NOT userIdentity.invokedBy=*
+| `normalise`
+| where NOT match(eventName, "^(Get|List|Describe|Lookup|Search|Head)") OR match(eventName, "SecretValue|^GetParameter")
+| lookup what_we_use service, region AS awsRegion OUTPUT used
+| where isnull(used)
+| eval signal="something we never use", weight=1
+| `signal`

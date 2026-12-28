@@ -1,0 +1,12 @@
+`cloudtrail` `arrived(10m)` userIdentity.accessKeyId=AKIA*
+| `normalise`
+| lookup key_register access_key_id AS key OUTPUT job, services, fixed_place
+| lookup key_places access_key_id AS key, network AS came_from OUTPUT place
+| eval signal=case(
+        job="decoy", "the decoy was used",
+        isnull(job), "a key nobody wrote down",
+        fixed_place="yes" AND isnull(place), "used from the wrong place",
+        NOT like(" ".services." ", "% ".service." %"), "used for the wrong thing")
+| where isnotnull(signal)
+| eval weight=if(signal="used for the wrong thing" OR (isnull(job) AND 'userIdentity.type'!="Root"), 1, 2)
+| `signal`

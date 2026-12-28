@@ -1,0 +1,6 @@
+`cloudtrail` `arrived(10m)`
+    (eventName=AttachUserPolicy requestParameters.policyArn="arn:aws:iam::aws:policy/AWSCompromisedKeyQuarantine*")
+    OR (eventName=GetCallerIdentity userAgent="*GHAS-AWS_KEYID-validation*")
+| `normalise`
+| eval signal="AWS or GitHub found it", weight=2
+| `signal`

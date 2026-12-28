@@ -1,0 +1,11 @@
+{
+  "title": "The logs were touched",
+  "says": "CloudTrail or GuardDuty is stopped, deleted or changed, or somebody tried to.",
+  "false_alarms": "Planned work. It does not happen often, so tell whoever is on call before you start.",
+  "attack": [
+    "T1685.002"
+  ],
+  "spoil": [
+    ["eventSource=guardduty.amazonaws.com ", ""]
+  ]
+}

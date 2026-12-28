@@ -1,0 +1,12 @@
+[
+  {"case": "Each way of blinding the logs, one at a time", "each_alone": true, "signals": [["AKIACIDEPLOY2EXAMPLE", 2]],
+   "calls": [{"as": "ci-deploy", "each": ["cloudtrail:StopLogging", "cloudtrail:DeleteTrail", "cloudtrail:UpdateTrail", "cloudtrail:PutEventSelectors", "guardduty:DeleteDetector", "guardduty:UpdateDetector", "guardduty:CreateFilter", "guardduty:UpdateFilter", "guardduty:CreateIPSet", "guardduty:UpdateIPSet", "guardduty:CreateTrustedEntitySet", "guardduty:UpdateTrustedEntitySet", "guardduty:DisassociateFromAdministratorAccount"]}]},
+  {"case": "Refused, but it was tried", "signals": [["AKIAWEBPHOTOSEXAMPLE", 2]],
+   "calls": [{"as": "web-photos", "do": "cloudtrail:StopLogging", "asked": {"name": "everything"}, "refused": "AccessDenied"}]},
+  {"case": "The administrator too: if it was planned, whoever is on call already knows", "signals": [["ASIAADMINDAY2EXAMPLE", 2]],
+   "calls": [{"as": "identity-admin", "do": "cloudtrail:PutEventSelectors", "asked": {"trailName": "everything"}}]},
+  {"case": "Looking at the logs is fine", "signals": [],
+   "calls": [{"as": "ana", "each": ["cloudtrail:LookupEvents", "cloudtrail:DescribeTrails", "cloudtrail:GetTrailStatus", "guardduty:ListDetectors"]}]},
+  {"case": "Another service with a function of the same name", "signals": [],
+   "calls": [{"as": "ana", "each": ["wafv2:CreateIPSet", "wafv2:UpdateIPSet", "inspector2:CreateFilter"]}]}
+]

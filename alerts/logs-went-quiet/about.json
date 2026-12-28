@@ -1,0 +1,10 @@
+{
+  "title": "The logs went quiet",
+  "says": "The newest CloudTrail event in Splunk is more than an hour old. Somebody stopped them, or the connection broke. Until events arrive again, the other searches cannot notice anything.",
+  "every": "*/15 * * * *",
+  "earliest": "-7d",
+  "silence": {
+    "for": "4h"
+  },
+  "severity": 5
+}

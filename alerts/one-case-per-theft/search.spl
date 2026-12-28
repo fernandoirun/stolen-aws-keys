@@ -1,0 +1,11 @@
+`signals` signal=*
+| `oldest_ancestor`
+| makemv delim=", " did
+| stats max(_time) AS noticed, min(first_seen) AS started, max(last_seen) AS last_seen, max(weight) AS weight, values(key) AS keys,
+    values(who) AS who, values(did) AS did, values(came_from) AS came_from, values(tool) AS tool BY root, signal
+| stats max(noticed) AS newest, min(started) AS started, max(last_seen) AS last_seen, sum(weight) AS weight, values(signal) AS signals,
+    values(keys) AS keys, values(who) AS who, values(did) AS did, values(came_from) AS came_from, values(tool) AS tool BY root
+| where weight>=2 AND newest>relative_time(now(), "-1h")
+| eval signals=mvjoin(signals, ", "), started=strftime(started, "%Y-%m-%d %H:%M:%S %Z"), last_seen=strftime(last_seen, "%Y-%m-%d %H:%M:%S %Z")
+| sort 0 - weight
+| table root, who, weight, signals, started, last_seen, keys, came_from, tool, did

@@ -1,0 +1,28 @@
+{
+  "title": "It is not over yet",
+  "says": "Something the key left behind is still working after the key was switched off.",
+  "false_alarms": "An ordinary key change, when a program still has a session open or when a pipeline made roles with the old key. It weighs 2 if the other signs about that key in the last 30 days add up to two, and 1 if not. With one more weak sign from the last week, such as asking for that session, the alert goes off. A key can also go on working for some minutes after it is switched off.",
+  "attack": [
+    "T1098.001",
+    "T1550.001"
+  ],
+  "spoil": [
+    ["(NOT errorCode=* OR errorCode=success)", ""],
+    ["NOT requestParameters.status=Active OR ((`identity_admins`) AND away=0)", "*"],
+    [" OR ((`identity_admins`) AND away=0)", ""],
+    [" AND away=0", ""],
+    ["| where status!=\"Active\"", ""],
+    ["_time>switched_off AND ", ""],
+    [" AND denied=0", ""],
+    [" AND call!=\"sts:GetCallerIdentity\"", ""],
+    ["`normalise`\n| `oldest_ancestor`", "`normalise`\n| eval root=key"],
+    ["`cloudtrail` earliest=-30d", "`cloudtrail` earliest=-7d"],
+    ["if(other_signs>=2, 2, 1)", "1"],
+    ["if(other_signs>=2, 2, 1)", "2"],
+    ["other_signs>=2", "other_signs>=1"],
+    ["signal!=\"it is not over yet\"", "signal=*"],
+    ["\"it is not over yet\" earliest=-30d\n    | `oldest_ancestor`", "\"it is not over yet\" earliest=-30d\n    | eval root=key"],
+    ["\"it is not over yet\" earliest=-30d", "\"it is not over yet\" earliest=-7d"],
+    ["max(weight) AS weight BY root, signal", "sum(weight) AS weight BY root, signal"]
+  ]
+}

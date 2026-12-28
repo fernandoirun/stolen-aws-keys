@@ -1,0 +1,42 @@
+`cloudtrail` `arrived(10m)` (NOT errorCode=* OR errorCode=success)
+    (eventName IN (CreateAccessKey, CreateLoginProfile, UpdateLoginProfile, CreateServiceSpecificCredential, CreateRole, UpdateAssumeRolePolicy,
+        AssumeRole, AssumeRoleWithSAML, AssumeRoleWithWebIdentity, GetSessionToken, GetFederationToken, GetSigninToken)
+    OR (eventName=UpdateUser requestParameters.newUserName=*)
+    OR (userIdentity.type=IAMUser userIdentity.accessKeyId=ASIA*))
+| `normalise`
+| `away_from_its_place`
+| eval its_password=if('userIdentity.type'="IAMUser" AND like(key, "ASIA%"), "password of ".who, null())
+| lookup key_family born AS its_password OUTPUT parent AS password_set_with
+| search NOT (`identity_admins`) OR away=1 OR password_set_with=*
+    OR eventName IN (AssumeRole, AssumeRoleWithSAML, AssumeRoleWithWebIdentity, GetSessionToken, GetFederationToken)
+| eval for_whom=coalesce('requestParameters.newUserName', 'requestParameters.userName', who),
+    role=coalesce('requestParameters.roleName', replace('requestParameters.roleArn', "^arn:[^:]*:iam::".recipientAccountId.":role/(.*/)?", "")),
+    made=case(
+        eventName="CreateAccessKey", 'responseElements.accessKey.accessKeyId',
+        eventName="CreateServiceSpecificCredential", 'responseElements.serviceSpecificCredential.serviceSpecificCredentialId',
+        like(eventName, "%LoginProfile") OR isnotnull('requestParameters.newUserName'), "password of ".for_whom,
+        eventName IN ("CreateRole", "UpdateAssumeRolePolicy"), "role ".role,
+        true(), 'responseElements.credentials.accessKeyId'),
+    session=if('userIdentity.type'="IAMUser" AND like(key, "ASIA%") AND isnull('userIdentity.invokedBy'), key, null()),
+    born=mvappend(made, session)
+| where isnotnull(born)
+| mvexpand born
+| eval parent=case(born=session, "password of ".who, key="none", "role ".role, true(), key),
+    how=case(
+        born=session, "signed in to the console",
+        eventName="GetSigninToken" AND 'userIdentity.type'="AssumedRole", "AssumeRole, then the console",
+        true(), eventName),
+    belongs_to=case(born=session, who, isnotnull(role), role, like(eventName, "%Token"), who, true(), for_whom)
+| where born!=parent
+| stats min(_time) AS born_at BY born, parent, how, belongs_to
+| inputlookup append=true key_family
+| lookup key_register access_key_id AS born OUTPUT job
+| where isnull(job) AND born_at>relative_time(now(), "-90d")
+| eval about_role=case(like(born, "role %"), born, like(parent, "role %"), parent)
+| eventstats count(eval(born=about_role)) AS somebody_made_it BY about_role
+| where isnull(about_role) OR somebody_made_it>0
+| eval last_choice=if(how="signed in to the console", 1, 0)
+| sort 0 born, last_choice, born_at
+| dedup born
+| table born, parent, how, belongs_to, born_at
+| outputlookup override_if_empty=false key_family

@@ -1,0 +1,5 @@
+| tstats count, latest(_time) AS last_event WHERE `cloudtrail` earliest=-7d latest=now
+| eval minutes=round((now()-coalesce(last_event, 0))/60)
+| where minutes>`quiet_minutes`
+| eval last_event=if(isnull(last_event), "none in seven days", strftime(last_event, "%Y-%m-%d %H:%M:%S %Z"))
+| table last_event, minutes

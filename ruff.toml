@@ -1,0 +1,4 @@
+line-length = 130
+
+[lint]
+select = ["B", "E", "F", "I", "PTH", "SIM", "UP", "W"]

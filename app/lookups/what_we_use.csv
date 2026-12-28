@@ -1,0 +1,10 @@
+service,region,used
+s3,eu-west-1,yes
+cloudfront,us-east-1,yes
+iam,us-east-1,yes
+sts,*,yes
+signin,*,yes
+cloudtrail,eu-west-1,yes
+guardduty,eu-west-1,yes
+rds,eu-west-1,yes
+kms,eu-west-1,yes

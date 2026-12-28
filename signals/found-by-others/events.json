@@ -1,0 +1,14 @@
+[
+  {"case": "AWS puts the key in quarantine: it looks as if the user did it", "signals": [["AKIAWEBPHOTOSEXAMPLE", 2]],
+   "calls": [{"as": "web-photos", "do": "iam:AttachUserPolicy", "from": "AWS Internal", "with": "AWS Internal", "asked": {"userName": "web-photos", "policyArn": "arn:aws:iam::aws:policy/AWSCompromisedKeyQuarantineV4"}}]},
+  {"case": "The older versions of that policy", "each_alone": true, "signals": [["AKIAWEBPHOTOSEXAMPLE", 2]],
+   "calls": [{"as": "web-photos", "do": "iam:AttachUserPolicy", "asked": {"userName": "web-photos", "policyArn": "arn:aws:iam::aws:policy/AWSCompromisedKeyQuarantineV2"}}]},
+  {"case": "The thief gives that name to a policy of their own", "signals": [],
+   "calls": [{"as": "web-photos", "do": "iam:AttachUserPolicy", "asked": {"userName": "support-aws", "policyArn": "arn:aws:iam::111122223333:policy/AWSCompromisedKeyQuarantineV9"}}]},
+  {"case": "GitHub checks whether a key it found in a repository still works", "signals": [["AKIACIDEPLOY2EXAMPLE", 2]],
+   "calls": [{"as": "ci-deploy", "do": "sts:GetCallerIdentity", "with": "GHAS-AWS_KEYID-validation"}]},
+  {"case": "Any other policy, and any other check", "signals": [],
+   "calls": [{"as": "identity-admin", "do": "iam:AttachUserPolicy", "asked": {"userName": "web-photos", "policyArn": "arn:aws:iam::aws:policy/AmazonS3FullAccess"}},
+             {"as": "identity-admin", "do": "iam:PutUserPolicy", "asked": {"userName": "web-photos", "policyName": "photos-only", "policyDocument": "{}"}},
+             {"as": "ci-deploy", "do": "sts:GetCallerIdentity"}]}
+]

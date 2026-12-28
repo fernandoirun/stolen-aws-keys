@@ -1,0 +1,16 @@
+[
+  {"case": "Computers in a country where the company has nothing", "signals": [["AKIACIDEPLOY2EXAMPLE", 1]],
+   "calls": [{"as": "ci-deploy", "do": "ec2:RunInstances", "region": "ap-southeast-2", "refused": "Client.UnauthorizedOperation"}]},
+  {"case": "A service it uses, in a region it does not", "signals": [["ASIAANATODAY2EXAMPLE", 1]],
+   "calls": [{"as": "ana", "do": "s3:CreateBucket", "region": "us-east-2"}]},
+  {"case": "Somebody else's AI bill", "signals": [["ASIAANATODAY2EXAMPLE", 1]],
+   "calls": [{"as": "ana", "do": "bedrock:InvokeModel", "region": "us-east-1", "asked": {"modelId": "anthropic.claude-sonnet-5-6-v1:0"}}]},
+  {"case": "Reading the passwords somebody else keeps there", "each_alone": true, "signals": [["ASIAANATODAY2EXAMPLE", 1]],
+   "calls": [{"as": "ana", "each": ["secretsmanager:GetSecretValue", "secretsmanager:BatchGetSecretValue", "ssm:GetParameter", "ssm:GetParametersByPath"]}]},
+  {"case": "Ordinary changes, where they belong", "signals": [],
+   "calls": [{"as": "ana", "do": "s3:CreateBucket"}, {"as": "ci-deploy", "do": "cloudfront:CreateInvalidation"}, {"as": "identity-admin", "do": "iam:CreateUser"}, {"as": "ana", "do": "signin:ConsoleLogin", "region": "eu-north-1", "type": "AwsConsoleSignIn", "got": {"ConsoleLogin": "Success"}}]},
+  {"case": "The console looking at every region on its own", "signals": [],
+   "calls": [{"as": "ana", "each": ["ec2:DescribeInstances", "lambda:ListFunctions20150331", "ses:GetSendQuota"], "region": "sa-east-1"}]},
+  {"case": "An AWS service looking after itself", "signals": [],
+   "calls": [{"as": "inspector", "do": "sts:AssumeRole", "region": "us-west-2"}, {"as": "ana", "do": "ec2:CreateNetworkInterface", "from": "rds.amazonaws.com", "with": "rds.amazonaws.com", "invoked_by": "rds.amazonaws.com"}]}
+]

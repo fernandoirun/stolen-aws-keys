@@ -1,0 +1,20 @@
+`cloudtrail` `arrived(10m)`
+| `normalise`
+| `oldest_ancestor`
+| join type=inner root
+    [ search `cloudtrail` earliest=-30d eventSource=iam.amazonaws.com (NOT errorCode=* OR errorCode=success) eventName IN (DeleteAccessKey, UpdateAccessKey)
+    | `normalise`
+    | `away_from_its_place`
+    | search NOT requestParameters.status=Active OR ((`identity_admins`) AND away=0)
+    | eval status=coalesce('requestParameters.status', "Deleted")
+    | stats latest(_time) AS switched_off, latest(status) AS status BY requestParameters.accessKeyId
+    | where status!="Active"
+    | rename requestParameters.accessKeyId AS root ]
+| where _time>switched_off AND denied=0 AND call!="sts:GetCallerIdentity"
+| join type=left root
+    [ search `signals` signal!="it is not over yet" earliest=-30d
+    | `oldest_ancestor`
+    | stats max(weight) AS weight BY root, signal
+    | stats sum(weight) AS other_signs BY root ]
+| eval signal="it is not over yet", weight=if(other_signs>=2, 2, 1)
+| `signal`

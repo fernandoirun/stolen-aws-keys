@@ -1,0 +1,16 @@
+`cloudtrail` `arrived(10m)` userIdentity.accessKeyId=* NOT userIdentity.invokedBy=*
+    (eventSource=iam.amazonaws.com OR eventSource=sts.amazonaws.com OR eventSource=rolesanywhere.amazonaws.com)
+    (eventName IN (
+        CreateUser, UpdateUser, CreateAccessKey, CreateLoginProfile, UpdateLoginProfile, CreateServiceSpecificCredential,
+        AddUserToGroup, AttachUserPolicy, AttachGroupPolicy, AttachRolePolicy, PutUserPolicy, PutGroupPolicy, PutRolePolicy,
+        DetachUserPolicy, DetachGroupPolicy, DetachRolePolicy, DeleteUserPolicy, DeleteGroupPolicy, DeleteRolePolicy,
+        PutUserPermissionsBoundary, PutRolePermissionsBoundary, DeleteUserPermissionsBoundary, DeleteRolePermissionsBoundary,
+        CreatePolicyVersion, SetDefaultPolicyVersion,
+        CreateRole, UpdateAssumeRolePolicy, CreateOpenIDConnectProvider, CreateSAMLProvider, UpdateSAMLProvider, CreateTrustAnchor,
+        DeactivateMFADevice, GetSessionToken, GetFederationToken)
+    OR (eventName=UpdateAccessKey requestParameters.status=Active))
+    NOT (eventName=AttachUserPolicy requestParameters.policyArn="arn:aws:iam::aws:policy/AWSCompromisedKeyQuarantine*")
+| `normalise`
+| `forgive_administrators`
+| eval signal="a new way in", weight=1
+| `signal`

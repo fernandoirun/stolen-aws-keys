@@ -1,0 +1,25 @@
+{
+  "title": "A new way in",
+  "says": "Somebody who is not an administrator makes, or tries to make, a user, a key, a password or a role, changes what one of them may do, or asks for a session with GetSessionToken or GetFederationToken. Taking on a role (AssumeRole) does not count.",
+  "false_alarms": "An administrator missing from the identity_admins macro, an administrator or a pipeline that works with a long-lived key from a place missing from key_places.csv (a key with no fixed place is always out of place: give that pipeline a role without a key), or a command-line tool that asks for a session to use MFA.",
+  "attack": [
+    "T1136.003",
+    "T1098.001",
+    "T1098.003"
+  ],
+  "spoil": [
+    ["NOT (eventName=AttachUserPolicy requestParameters.policyArn=\"arn:aws:iam::aws:policy/AWSCompromisedKeyQuarantine*\")", ""],
+    ["(eventName=AttachUserPolicy requestParameters", "(requestParameters"],
+    ["\"arn:aws:iam::aws:policy/AWS", "\"*AWS"],
+    ["`forgive_administrators`", "search *"],
+    ["`forgive_administrators`", "search NOT `identity_admins`"],
+    ["`forgive_administrators`", "`oldest_ancestor` | eval away=if(root!=key AND like(root, \"AKIA%\"), 1, 0) | search NOT (`identity_admins`) OR away=1"],
+    ["(eventSource=iam.amazonaws.com OR eventSource=sts.amazonaws.com OR eventSource=rolesanywhere.amazonaws.com)", ""],
+    ["eventSource=iam.amazonaws.com OR ", ""],
+    [" OR eventSource=sts.amazonaws.com", ""],
+    [" OR eventSource=rolesanywhere.amazonaws.com", ""],
+    [" NOT userIdentity.invokedBy=*", ""],
+    ["requestParameters.status=Active", ""],
+    ["OR (eventName=UpdateAccessKey requestParameters.status=Active)", ""]
+  ]
+}

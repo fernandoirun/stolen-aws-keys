@@ -1,0 +1,22 @@
+[
+  {"case": "Eight different questions with one key, all answered", "signals": [["AKIACIDEPLOY2EXAMPLE", 1]],
+   "calls": [{"as": "ci-deploy", "each": ["sts:GetCallerIdentity", "s3:ListBuckets", "iam:ListUsers", "iam:ListRoles", "ec2:DescribeInstances", "lambda:ListFunctions20150331", "logs:DescribeLogGroups", "ses:GetSendQuota"]}]},
+  {"case": "Five different refusals, some of them not reads", "signals": [["AKIAWEBPHOTOSEXAMPLE", 1]],
+   "calls": [{"as": "web-photos", "refused": "AccessDenied", "each": ["iam:ListUsers", "iam:CreateUser", "sts:GetFederationToken"]},
+             {"as": "web-photos", "refused": "Client.UnauthorizedOperation", "each": ["ec2:DescribeInstances", "ec2:RunInstances"]}]},
+  {"case": "Five refusals with a short-lived key", "signals": [["ASIAANATODAY2EXAMPLE", 1]],
+   "calls": [{"as": "ana", "refused": "AccessDenied", "each": ["iam:ListUsers", "iam:ListRoles", "iam:ListPolicies", "secretsmanager:ListSecrets", "ssm:DescribeParameters"]}]},
+  {"case": "Slowly, over fifty minutes", "as_it_happened": true, "signals": [["AKIAWEBPHOTOSEXAMPLE", 1]],
+   "calls": [{"as": "web-photos", "do": "iam:ListUsers", "ago": 50}, {"as": "web-photos", "do": "iam:ListRoles", "ago": 48}, {"as": "web-photos", "do": "s3:ListBuckets", "ago": 41}, {"as": "web-photos", "do": "ec2:DescribeRegions", "ago": 33},
+             {"as": "web-photos", "do": "ec2:DescribeInstances", "ago": 25}, {"as": "web-photos", "do": "rds:DescribeDBInstances", "ago": 17}, {"as": "web-photos", "do": "ses:GetAccount", "ago": 9}, {"as": "web-photos", "do": "sts:GetCallerIdentity", "ago": 2}]},
+  {"case": "A person clicking around the AWS console, which asks dozens of things on its own", "signals": [],
+   "calls": [{"as": "ana", "each": ["s3:ListBuckets", "s3:GetBucketAcl", "s3:GetBucketPolicy", "ec2:DescribeInstances", "ec2:DescribeRegions", "ec2:DescribeVpcs", "rds:DescribeDBInstances", "cloudfront:ListDistributions", "kms:ListAliases"]}]},
+  {"case": "An AWS service trying things for somebody", "signals": [],
+   "calls": [{"as": "ana", "invoked_by": "rds.amazonaws.com", "from": "rds.amazonaws.com", "with": "rds.amazonaws.com", "refused": "AccessDenied", "each": ["ec2:DescribeVpcs", "ec2:DescribeSubnets", "ec2:CreateNetworkInterface", "kms:DescribeKey", "kms:CreateGrant"]}]},
+  {"case": "Seven different questions: not yet", "signals": [],
+   "calls": [{"as": "ci-deploy", "each": ["sts:GetCallerIdentity", "s3:ListBuckets", "iam:ListUsers", "iam:ListRoles", "ec2:DescribeInstances", "logs:DescribeLogGroups", "ses:GetSendQuota"]}]},
+  {"case": "The same question, ten times", "signals": [],
+   "calls": [{"as": "web-photos", "each": ["s3:ListBuckets", "s3:ListBuckets", "s3:ListBuckets", "s3:ListBuckets", "s3:ListBuckets", "s3:ListBuckets", "s3:ListBuckets", "s3:ListBuckets", "s3:ListBuckets", "s3:ListBuckets"]}]},
+  {"case": "A deployment with a mistake in its permissions: the same two refusals, over and over", "signals": [],
+   "calls": [{"as": "ci-deploy", "refused": "AccessDenied", "each": ["cloudfront:CreateInvalidation", "s3:PutBucketPolicy", "cloudfront:CreateInvalidation", "s3:PutBucketPolicy", "cloudfront:CreateInvalidation", "s3:PutBucketPolicy"]}]}
+]
