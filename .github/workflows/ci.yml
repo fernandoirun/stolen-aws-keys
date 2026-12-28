@@ -1,0 +1,101 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 1 * *" # once a month: Splunk or the public logs may have moved
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  splunk:
+    name: ${{ matrix.what }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: # each one in a Splunk of its own
+        include:
+          - what: Every search, on every case
+            run: pipx run --spec pytest==9.2.0 pytest tests/test_searches.py -q
+          - what: Mistakes on purpose
+            run: python3 tests/spoil.py
+          - what: Logs we did not write
+            run: pipx run --spec pytest==9.2.0 pytest tests/test_outside.py -q
+          - what: A theft, from the events to the alert
+            run: pipx run --spec pytest==9.2.0 pytest tests/test_theft.py -q
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: A password for this run only
+        run: |
+          password="$(openssl rand -hex 16)Aa1"
+          echo "::add-mask::$password"
+          echo "SPLUNK_PASSWORD=$password" >> "$GITHUB_ENV"
+
+      - name: Start Splunk with the app
+        run: ./tests/start.sh
+
+      - run: ${{ matrix.run }}
+
+      - name: What Splunk said
+        if: failure()
+        run: docker logs --tail 150 splunk
+
+  recorded:
+    name: A theft somebody else recorded
+    if: github.event_name != 'pull_request' # it downloads 335 MB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: A password for this run only
+        run: |
+          password="$(openssl rand -hex 16)Aa1"
+          echo "::add-mask::$password"
+          echo "SPLUNK_PASSWORD=$password" >> "$GITHUB_ENV"
+
+      - name: Boss of the SOC v3 (CC0)
+        run: |
+          curl -sSfo botsv3_data_set.tgz https://botsdataset.s3.amazonaws.com/botsv3/botsv3_data_set.tgz
+          echo "734b7af174347a1c0bda8bec4ed5d2e073c6075d98ff07cafac55c75b5153df1  botsv3_data_set.tgz" | sha256sum -c
+
+      - name: Start Splunk with the app and the dataset
+        run: ./tests/start.sh botsv3_data_set.tgz
+
+      - run: pipx run --spec pytest==9.2.0 pytest tests/test_bots.py -q
+
+      - name: What Splunk said
+        if: failure()
+        run: docker logs --tail 150 splunk
+
+  without-splunk:
+    name: What needs no Splunk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The app is what the folders say
+        run: python3 scripts/build_app.py --check
+
+      - name: The invented events look like real ones
+        run: |
+          python3 -m venv /tmp/tools && /tmp/tools/bin/pip install -q pytest==9.2.0 botocore==1.45.8
+          /tmp/tools/bin/pytest tests/test_shapes.py -q
+
+      - run: pipx run ruff==0.17.8 check . && pipx run ruff==0.17.8 format --check .
