@@ -1,0 +1,38 @@
+{
+  "from": "https://raw.githubusercontent.com/DataDog/stratus-red-team/2b63bed6d0d976b03e5124011ac9d53a9e6ecdf2/docs/detonation-logs",
+  "files": [
+    "aws.credential-access.ec2-get-password-data.json",
+    "aws.credential-access.ec2-steal-instance-credentials.json",
+    "aws.defense-evasion.cloudtrail-event-selectors.json",
+    "aws.defense-evasion.cloudtrail-stop.json",
+    "aws.execution.ec2-launch-unusual-instances.json",
+    "aws.impact.bedrock-invoke-model.json",
+    "aws.initial-access.console-login-without-mfa.json",
+    "aws.persistence.iam-backdoor-role.json",
+    "aws.persistence.iam-create-admin-user.json",
+    "aws.persistence.iam-create-backdoor-role.json",
+    "aws.persistence.iam-create-user-login-profile.json",
+    "aws.persistence.sts-federation-token.json",
+    "aws.privilege-escalation.iam-update-user-login-profile.json"
+  ],
+  "not_in_the_library": [
+    "lambda:ListFunctions20150331",
+    "signin:ConsoleLogin",
+    "signin:GetSigninToken"
+  ],
+  "written_from_the_documentation": [
+    "AWSAccount",
+    "WebIdentityUser",
+    "bedrock:Converse",
+    "iam:CreateServiceSpecificCredential",
+    "iam:DeleteAccessKey",
+    "iam:DetachUserPolicy",
+    "iam:PutUserPolicy",
+    "iam:UpdateAccessKey",
+    "iam:UpdateUser",
+    "signin:GetSigninToken",
+    "sts:AssumeRoleWithWebIdentity",
+    "sts:GetFederationToken requestParameters.durationSeconds",
+    "sts:GetSessionToken"
+  ]
+}

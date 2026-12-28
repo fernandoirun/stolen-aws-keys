@@ -1,0 +1,23 @@
+[
+  {"ago": 50, "as": "thief", "do": "sts:GetCallerIdentity", "with": "TruffleHog", "region": "us-east-1"},
+  {"ago": 49, "as": "thief", "do": "ses:GetSendQuota", "region": "us-east-1"},
+  {"ago": 48, "as": "thief", "do": "iam:ListUsers"},
+  {"ago": 48.5, "as": "thief", "do": "s3:ListBuckets", "region": "us-east-1"},
+  {"ago": 47, "as": "thief", "do": "bedrock:GetModelInvocationLoggingConfiguration", "region": "us-east-1"},
+  {"ago": 45, "as": "thief", "do": "sts:GetFederationToken", "region": "us-east-1", "asked": {"name": "helpdesk", "durationSeconds": 129600}, "got": {"credentials": {"accessKeyId": "ASIAFEDERATEDEXAMPLE", "expiration": "Dec 30, 2026, 3:10:00 PM"}}},
+  {"ago": 44, "as": "thief", "do": "iam:CreateUser", "asked": {"userName": "support-aws"}},
+  {"ago": 43.8, "as": "thief", "do": "iam:AttachUserPolicy", "asked": {"userName": "support-aws", "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"}},
+  {"ago": 43, "as": "thief", "do": "iam:CreateAccessKey", "asked": {"userName": "support-aws"}, "got": {"accessKey": {"userName": "support-aws", "accessKeyId": "AKIATHIEFMADEEXAMPLE", "status": "Active"}}},
+  {"ago": 42, "as": "thief", "do": "iam:CreateLoginProfile", "asked": {"userName": "support-aws", "passwordResetRequired": false}, "got": {"loginProfile": {"userName": "support-aws"}}},
+  {"ago": 38, "as": "support-aws-in-the-console", "do": "ec2:DescribeInstances", "region": "us-east-1"},
+  {"ago": 37, "as": "support-aws-in-the-console", "do": "cloudtrail:DescribeTrails"},
+  {"ago": 36, "as": "support-aws-in-the-console", "do": "cloudtrail:StopLogging", "asked": {"name": "everything"}, "refused": "AccessDenied"},
+  {"ago": 31, "as": "support-aws", "do": "ec2:RunInstances", "region": "ap-southeast-2", "refused": "Client.VcpuLimitExceeded", "asked": {"instanceType": "g6.12xlarge"}},
+  {"ago": 30.6, "as": "support-aws", "do": "ec2:RunInstances", "region": "sa-east-1", "refused": "Client.VcpuLimitExceeded", "asked": {"instanceType": "g6.12xlarge"}},
+  {"ago": 28, "as": "support-aws", "do": "bedrock:Converse", "region": "us-east-1", "asked": {"modelId": "us.anthropic.claude-sonnet-5-6-v1:0"}},
+
+  {"ago": 21, "as": "identity-admin", "do": "iam:UpdateAccessKey", "asked": {"userName": "web-photos", "accessKeyId": "AKIAWEBPHOTOSEXAMPLE", "status": "Inactive"}},
+
+  {"ago": 12, "as": "helpdesk", "do": "s3:ListBuckets", "region": "us-east-1"},
+  {"ago": 11, "as": "support-aws", "do": "bedrock:Converse", "region": "us-east-1", "asked": {"modelId": "us.anthropic.claude-sonnet-5-6-v1:0"}}
+]

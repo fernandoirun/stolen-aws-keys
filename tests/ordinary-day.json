@@ -1,0 +1,25 @@
+[
+  {"ago": 58, "as": "web-photos", "each": ["s3:GetBucketLocation", "s3:ListBuckets"]},
+  {"ago": 41, "as": "web-photos", "identity": {"key": "ASIAFORWARDEDEXAMPLE"}, "do": "kms:GenerateDataKey", "from": "s3.amazonaws.com", "with": "s3.amazonaws.com", "invoked_by": "s3.amazonaws.com"},
+  {"ago": 55, "as": "nas-backup", "each": ["sts:GetCallerIdentity", "s3:ListBuckets", "s3:GetBucketVersioning"]},
+  {"ago": 54, "as": "nas-backup", "do": "s3:PutBucketLifecycle", "refused": "AccessDenied"},
+
+  {"ago": 47, "as": "ci-deploy", "from": "192.0.2.171", "each": ["sts:GetCallerIdentity", "s3:ListBuckets", "s3:GetBucketLocation", "cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"]},
+  {"ago": 22, "as": "ci-deploy", "from": "192.0.2.214", "each": ["sts:GetCallerIdentity", "s3:ListBuckets", "s3:GetBucketLocation", "cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"]},
+
+  {"ago": 52, "as": "ana", "do": "signin:ConsoleLogin", "region": "eu-north-1", "type": "AwsConsoleSignIn", "got": {"ConsoleLogin": "Success"}},
+  {"ago": 51, "as": "ana", "each": ["s3:ListBuckets", "s3:GetBucketAcl", "s3:GetBucketPolicy", "s3:GetBucketTagging", "rds:DescribeDBInstances", "rds:DescribeDBClusters", "cloudfront:ListDistributions", "kms:ListAliases", "ec2:DescribeRegions", "ec2:DescribeVpcs"]},
+  {"ago": 50, "as": "ana", "refused": "AccessDenied", "each": ["ce:GetCostAndUsage", "iam:ListAccountAliases", "health:DescribeEventAggregates"]},
+  {"ago": 39, "as": "ana", "each": ["s3:CreateBucket", "s3:PutBucketVersioning"]},
+  {"ago": 33, "as": "ana", "do": "rds:CreateDBSnapshot"},
+
+  {"ago": 44, "as": "identity-admin", "do": "iam:CreateUser", "asked": {"userName": "invoices-export"}},
+  {"ago": 43, "as": "identity-admin", "do": "iam:DeleteAccessKey", "asked": {"userName": "old-laptop", "accessKeyId": "AKIALASTYEAR2EXAMPLE"}},
+  {"ago": 42, "as": "identity-admin", "do": "iam:PutUserPolicy", "asked": {"userName": "invoices-export", "policyName": "one-bucket", "policyDocument": "{}"}},
+
+  {"ago": 29, "as": "terraform", "each": ["iam:GetRole", "iam:ListRoles", "iam:GetPolicy", "s3:GetBucketPolicy", "s3:GetBucketAcl", "s3:GetBucketCors", "cloudfront:GetDistribution", "kms:DescribeKey", "rds:DescribeDBInstances", "ec2:DescribeVpcs"]},
+  {"ago": 28, "as": "terraform", "each": ["iam:CreateRole", "iam:AttachRolePolicy", "s3:PutBucketPolicy", "cloudfront:UpdateDistribution"]},
+
+  {"ago": 26, "as": "inspector", "do": "sts:AssumeRole", "asked": {"roleArn": "arn:aws:iam::111122223333:role/aws-service-role/inspector2.amazonaws.com/AWSServiceRoleForAmazonInspector2", "roleSessionName": "scan"}, "got": {"credentials": {"accessKeyId": "ASIAINSPECTORXAMPLE", "expiration": "Dec 30, 2026, 3:10:00 PM"}}},
+  {"ago": 18, "as": "ana", "do": "ec2:CreateNetworkInterface", "from": "rds.amazonaws.com", "with": "rds.amazonaws.com", "invoked_by": "rds.amazonaws.com"}
+]

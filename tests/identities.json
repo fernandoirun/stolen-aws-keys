@@ -1,0 +1,25 @@
+{
+  "web-photos": {"type": "IAMUser", "key": "AKIAWEBPHOTOSEXAMPLE", "from": "203.0.113.10", "with": "Boto3/1.43.6 md/Botocore#1.43.6 ua/2.1 os/linux#6.8.0 md/arch#x86_64 lang/python#3.12.3"},
+  "nas-backup": {"type": "IAMUser", "key": "AKIABACKUPNASEXAMPLE", "from": "198.51.100.2", "with": "rclone/v1.71.0"},
+  "ci-deploy": {"type": "IAMUser", "key": "AKIACIDEPLOY2EXAMPLE", "from": "192.0.2.140", "with": "aws-cli/2.36.10 md/awscrt#0.31.2 ua/2.1 os/linux#6.11.0 md/arch#x86_64 lang/python#3.14.5"},
+  "old-invoices": {"type": "IAMUser", "key": "AKIASPAREKEYSEXAMPLE", "from": "192.0.2.66", "with": "aws-cli/2.36.10"},
+  "forgotten": {"type": "IAMUser", "key": "AKIAOLDLAPTOPEXAMPLE", "from": "198.51.100.3", "with": "aws-cli/1.29.0"},
+  "root-key": {"type": "Root", "key": "AKIAROOTKEY22EXAMPLE", "from": "192.0.2.66", "with": "aws-cli/2.36.10"},
+  "ana": {"type": "AssumedRole", "role": "office-user", "key": "ASIAANATODAY2EXAMPLE", "from": "198.51.100.3", "with": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},
+  "identity-admin": {"type": "AssumedRole", "role": "identity-admin", "key": "ASIAADMINDAY2EXAMPLE", "from": "198.51.100.3", "with": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},
+  "admin-with-a-key": {"type": "IAMUser", "user": "identity-admin", "key": "AKIABACKUPNASEXAMPLE", "from": "198.51.100.2", "with": "aws-cli/2.36.10"},
+  "admin-with-a-session": {"type": "IAMUser", "user": "identity-admin", "key": "ASIASTOLENDAYEXAMPLE", "from": "198.51.100.2", "with": "aws-cli/2.36.10"},
+  "terraform": {"type": "AssumedRole", "role": "terraform", "key": "ASIATERRAFORMEXAMPLE", "from": "192.0.2.150", "with": "APN/1.0 HashiCorp/1.0 Terraform/1.17.3"},
+  "inspector": {"type": "AWSService", "by": "inspector2.amazonaws.com"},
+
+  "thief": {"type": "IAMUser", "user": "web-photos", "key": "AKIAWEBPHOTOSEXAMPLE", "from": "192.0.2.66", "with": "aws-cli/2.36.10 md/awscrt#0.31.2 ua/2.1 os/macos#25.1.0 md/arch#arm64 lang/python#3.14.5"},
+  "thief-session": {"type": "IAMUser", "user": "web-photos", "key": "ASIASTOLENDAYEXAMPLE", "from": "192.0.2.66", "with": "Boto3/1.43.6"},
+  "helpdesk": {"type": "FederatedUser", "user": "web-photos", "key": "ASIAFEDERATEDEXAMPLE", "from": "192.0.2.67", "with": "Boto3/1.43.6"},
+  "support-aws": {"type": "IAMUser", "key": "AKIATHIEFMADEEXAMPLE", "from": "192.0.2.67", "with": "Boto3/1.43.6"},
+  "support-aws-in-the-console": {"type": "IAMUser", "user": "support-aws", "key": "ASIATHIEFWEB2EXAMPLE", "from": "192.0.2.66", "with": "Mozilla/5.0 (X11; Linux x86_64; rv:148.0) Gecko/20100101 Firefox/148.0"},
+  "borrowed-terraform": {"type": "AssumedRole", "role": "terraform", "key": "ASIABORROWED2EXAMPLE", "from": "192.0.2.66", "with": "Boto3/1.43.6"},
+  "outsider": {"type": "AWSAccount", "record": {"principalId": "AIDAEXAMPLEOUTSIDER", "accountId": "999988887777"}, "from": "192.0.2.68", "with": "Boto3/1.43.6"},
+  "outsider-with-saml": {"type": "SAMLUser", "record": {"principalId": "EXAMPLE:somebody", "userName": "somebody", "identityProvider": "EXAMPLE"}, "from": "192.0.2.68", "with": "Boto3/1.43.6"},
+  "outsider-from-a-pipeline": {"type": "WebIdentityUser", "record": {"principalId": "accounts.example.com:somebody", "userName": "somebody", "identityProvider": "accounts.example.com"}, "from": "192.0.2.68", "with": "Boto3/1.43.6"},
+  "reports-role": {"type": "AssumedRole", "role": "reports", "key": "ASIAROLEHOP22EXAMPLE", "from": "192.0.2.67", "with": "Boto3/1.43.6"}
+}
