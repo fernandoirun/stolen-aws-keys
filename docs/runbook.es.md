@@ -21,7 +21,7 @@ Si es cualquier otro, abre la app Key Watch en Splunk, entra en **Cases** y haz 
 |---|---|
 | `from` | Es la dirección nueva de nuestro servidor o de la oficina |
 | `did` | Es lo que esa clave hace todos los días |
-| `who` | Quien lleva ese programa coge el teléfono y dice «he sido yo» |
+| `who` | Llamas a quien lleva ese programa y te confirma que ha sido él |
 
 Si en esos dos minutos no contesta nadie, trátalo como un robo. Una clave desactivada por error se vuelve a activar con la misma orden, con `Active` en vez de `Inactive`.
 
@@ -53,7 +53,7 @@ cat > revoke-before-now.json <<EOF
 EOF
 ```
 
-Ahora ejecuta las demás, por orden. Hay varias porque cada cosa se para de una manera:
+Ahora ejecuta las demás, por orden. Esto es lo que detiene cada cosa:
 
 | Lo que tiene el ladrón | Lo que lo para |
 |---|---|
@@ -70,7 +70,7 @@ Ahora ejecuta las demás, por orden. Hay varias porque cada cosa se para de una 
 - **`LimitExceeded`** quiere decir que no cabe otra regla. Esto deniega todo y no ocupa sitio: `aws iam put-user-permissions-boundary --user-name NAME --permissions-boundary arn:aws:iam::aws:policy/AWSDenyAll`. Para un rol es `put-role-permissions-boundary` con `--role-name NAME`.
 - **Un rol que lleva por nombre un ARN entero** está en otra cuenta, y desde aquí no se puede parar. Un rol que empieza por `AWSReservedSSO_` se desactiva en IAM Identity Center.
 
-No borres nada todavía. Una clave borrada no vuelve, y su historial se va con ella.
+No borres nada todavía: una clave borrada no se puede recuperar, y también perderías su historial.
 
 ## 3. ¿Ha parado?
 
@@ -146,7 +146,7 @@ Después, detén las instancias:
 aws ec2 stop-instances --instance-ids ID --region REGION
 ```
 
-Detenlas y no las elimines, porque el disco es una prueba.
+No las elimines, porque el disco es una prueba.
 
 ## 6. Pide ayuda
 
@@ -156,7 +156,7 @@ Detenlas y no las elimines, porque el disco es una prueba.
 ## 7. Antes de cerrar el caso
 
 - [ ] Sabemos por dónde salió la clave, y ese sitio está arreglado.
-- [ ] El programa vuelve a funcionar, con un rol si está en AWS o en GitHub Actions, para que no haya clave que robar.
+- [ ] El programa vuelve a funcionar, con un rol en vez de una clave si está en AWS o en GitHub Actions.
 - [ ] Se han cambiado todas las contraseñas que la clave podía leer.
 - [ ] Está borrado lo que creó el ladrón. La regla de las sesiones se queda al menos 36 horas.
 - [ ] Si el ladrón le puso una contraseña a un usuario nuestro, se ha vuelto a cambiar.

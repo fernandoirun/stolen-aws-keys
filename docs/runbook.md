@@ -21,7 +21,7 @@ For any other, open the Key Watch app in Splunk, go to **Cases** and click on th
 |---|---|
 | `from` | It is the new address of our server or our office |
 | `did` | It is what that key does every day |
-| `who` | Whoever looks after that program picks up the phone and says "that was me" |
+| `who` | You call whoever looks after that program and they confirm it was them |
 
 If nobody answers in those two minutes, treat it as a theft. A key that was switched off by mistake is switched on again with the same command, with `Active` instead of `Inactive`.
 
@@ -53,7 +53,7 @@ cat > revoke-before-now.json <<EOF
 EOF
 ```
 
-Now run the others, in order. There are several because each thing is stopped in a different way:
+Now run the others, in order. This is what stops each thing:
 
 | What the thief has | What stops it |
 |---|---|
@@ -70,7 +70,7 @@ Now run the others, in order. There are several because each thing is stopped in
 - **`LimitExceeded`** means that there is no room for another rule. This denies everything and needs no room: `aws iam put-user-permissions-boundary --user-name NAME --permissions-boundary arn:aws:iam::aws:policy/AWSDenyAll`. For a role it is `put-role-permissions-boundary` with `--role-name NAME`.
 - **A role with a whole ARN for a name** is in another account, and nothing here can stop it. A role that starts with `AWSReservedSSO_` is switched off in IAM Identity Center.
 
-Do not delete anything yet. A deleted key cannot come back, and its history goes with it.
+Do not delete anything yet: a deleted key cannot be recovered, and you would lose its history too.
 
 ## 3. Has it stopped?
 
@@ -146,7 +146,7 @@ Then stop the instances:
 aws ec2 stop-instances --instance-ids ID --region REGION
 ```
 
-Stop them and do not terminate them, because the disk is evidence.
+Do not terminate them, because the disk is evidence.
 
 ## 6. Ask for help
 
@@ -156,7 +156,7 @@ Stop them and do not terminate them, because the disk is evidence.
 ## 7. Before closing the case
 
 - [ ] We know how the key got out, and that place is fixed.
-- [ ] The program works again, with a role if it runs in AWS or in GitHub Actions, so that there is no key to steal.
+- [ ] The program works again, with a role instead of a key if it runs in AWS or in GitHub Actions.
 - [ ] Every password the key could read has been changed.
 - [ ] What the thief created has been deleted. The rule on the sessions stays at least 36 hours.
 - [ ] If the thief set a password on a user of ours, it has been changed again.
