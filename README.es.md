@@ -4,41 +4,35 @@
 
 [![ci](https://github.com/fernandoirun/stolen-aws-keys/actions/workflows/ci.yml/badge.svg)](https://github.com/fernandoirun/stolen-aws-keys/actions/workflows/ci.yml)
 
-Una clave de acceso es la contraseña con la que un programa entra en Amazon Web Services (AWS). Quien roba una puede crear más claves con ella, y esas siguen funcionando cuando se desactiva la robada. Esto es una app para Splunk Enterprise que detecta el robo, sigue las claves y las sesiones que salieron de la primera y escribe las órdenes que hay que ejecutar para desactivarlas.
+Si te roban una clave de AWS y la desactivas, el ladrón puede seguir dentro, porque le ha dado tiempo a crear otro usuario o a pedir una sesión de 36 horas y eso funciona sin la clave. Esta app de Splunk Enterprise detecta el robo, sigue los usuarios, claves y sesiones que han salido de la robada y te da las órdenes para desactivarlos.
 
-> [!IMPORTANT]
-> La empresa del ejemplo, Lumen Electrical, y sus claves son inventadas. La app se ejecuta en un Splunk de verdad con cada cambio, pero nunca ha vigilado una cuenta de AWS real. El apartado [Pruebas](#pruebas) explica cómo se prueba.
+Está probada con robos inventados y con uno que preparó Splunk para una competición, pero nunca ha vigilado una cuenta de AWS real.
 
 <picture>
   <source media="(min-width: 601px) and (prefers-color-scheme: dark)" srcset="docs/images/family-es-dark.png">
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/family-es-dark-mobile.png">
   <source media="(max-width: 600px)" srcset="docs/images/family-es-light-mobile.png">
-  <img src="docs/images/family-es-light.png" alt="El ladrón encuentra la clave de las fotos dentro de una imagen de Docker. Con ella crea una sesión que dura 36 horas y un administrador nuevo llamado support-aws. Ese usuario tiene una clave, que usa para servidores en Sídney y un modelo de IA, y una contraseña, con la que entra en la consola e intenta parar los registros. Todo acaba en un solo caso, y un informe dice qué hay que desactivar.">
+  <img src="docs/images/family-es-light.png" alt="De la clave robada de las fotos salen una sesión de 36 horas y un administrador nuevo, support-aws, con su clave y su contraseña, y todo acaba en un solo caso.">
 </picture>
 
-[Ejemplo](#ejemplo) · [Decisiones](#decisiones) · [Búsquedas](#búsquedas) · [Pruebas](#pruebas) · [Usarlo](#usarlo) · [Límites](#límites)
+## El robo del ejemplo
 
-## Ejemplo
-
-La web de Lumen Electrical tiene una clave para guardar las fotos de sus clientes. Nadie la limitó a las fotos, así que también puede crear usuarios. Alguien la deja dentro de una imagen de Docker y publica la imagen.
+Lumen Electrical es una empresa inventada. Su web guarda las fotos de los clientes en AWS con una clave que nadie limitó y que también sirve para crear usuarios, y alguien publica una imagen de Docker con ella dentro.
 
 | Minuto | Qué pasa |
 |---|---|
-| 0 | Un programa que busca claves la prueba (`GetCallerIdentity`). Funciona |
-| 1 | Pregunta cuánto correo podría mandar, qué usuarios hay y qué almacenes de archivos (`GetSendQuota`, `ListUsers`, `ListBuckets`) |
-| 5 | Pide una sesión que dura 36 horas (`GetFederationToken`), por si desactivan la clave |
-| 6 | Crea un usuario que se llama `support-aws`, lo hace administrador y le pone una clave y una contraseña |
-| 12 | Entra en la consola con esa contraseña. Dos minutos después intenta parar los registros (`StopLogging`), pero una regla de la organización no le deja |
-| 19 | Intenta arrancar servidores grandes en Sídney y São Paulo (`RunInstances`) |
+| 0 | Un programa que busca claves la prueba y funciona |
+| 5 | Pide una sesión de 36 horas (`GetFederationToken`) |
+| 6 | Crea `support-aws`, un administrador con clave y contraseña |
+| 14 | Intenta parar los registros (`StopLogging`), pero una regla de la organización no le deja |
+| 19 | Intenta arrancar servidores grandes en Sídney y São Paulo |
 | 22 | Usa un modelo de IA que paga la empresa (`Converse`) |
-| 29 | Quien está de guardia desactiva solo la clave robada |
+| 29 | Quien está de guardia desactiva la clave robada y nada más |
 | 38 | La sesión y el usuario nuevo siguen funcionando |
 
-El orden y los minutos me los he inventado, pero los pasos salen de informes publicados de robos reales, como [este de Datadog](https://securitylabs.datadoghq.com/articles/tales-from-the-cloud-trenches-the-attacker-doth-persist-too-much/), para la sesión, el usuario nuevo y la consola, y [este de Sysdig](https://www.sysdig.com/blog/ai-assisted-cloud-intrusion-achieves-admin-access-in-8-minutes), para los servidores grandes y los modelos de IA.
+El orden y los minutos me los he inventado, pero los pasos salen de informes publicados de robos de verdad, como estos de [Datadog](https://securitylabs.datadoghq.com/articles/tales-from-the-cloud-trenches-the-attacker-doth-persist-too-much/) y [Sysdig](https://www.sysdig.com/blog/ai-assisted-cloud-intrusion-achieves-admin-access-in-8-minutes).
 
-El primer aviso debería llegar unos diez minutos después de que el ladrón use la clave por primera vez, porque CloudTrail, el registro donde AWS apunta lo que se hace en la cuenta, tarda unos cinco en entregar cada evento, y las búsquedas se lanzan cada cinco. Lo he calculado con los horarios y no lo he medido en una cuenta real.
-
-El problema que intenta resolver este proyecto es el de la última línea de la tabla. En este caso, el informe **What to switch off** («qué desactivar») da cuatro órdenes. La primera y la tercera desactivan las dos claves, y la segunda corta las sesiones que se pidieron con la clave robada. La cuarta le prohíbe todo al usuario nuevo, también si entra con la contraseña.
+Para ese minuto 38 está el informe **What to switch off**, que aquí da estas cuatro órdenes:
 
 ```text
 aws iam update-access-key --user-name web-photos --access-key-id AKIAWEBPHOTOSEXAMPLE --status Inactive
@@ -47,24 +41,22 @@ aws iam update-access-key --user-name support-aws --access-key-id AKIATHIEFMADEE
 aws iam attach-user-policy --user-name support-aws --policy-arn arn:aws:iam::aws:policy/AWSDenyAll
 ```
 
-[La guía para quien está de guardia](docs/runbook.es.md) dice en qué orden se ejecutan y cómo se escribe el archivo que necesita la segunda. He comprobado las órdenes con la referencia de la AWS CLI, pero no las he ejecutado en una cuenta real.
+La segunda corta las sesiones que se pidieron con la clave robada. El JSON que necesita y el orden están en [la guía de guardia](docs/runbook.es.md), y las cuatro solo las he comprobado con la referencia de la AWS CLI.
 
-Así empieza el caso en Splunk. Las llamadas marcadas en amarillo vienen de una dirección que no está apuntada para esa clave. Las dos primeras son de la web haciendo su trabajo.
+Así empieza el caso en Splunk, y en amarillo están las llamadas desde una dirección que no está apuntada para esa clave:
 
-![Una tabla de Splunk con todas las llamadas, por orden. Las dos primeras vienen del servidor de la web. Desde la tercera, la dirección es 192.0.2.66, en amarillo: pregunta quién es, saca la lista de usuarios, pide una sesión, crea support-aws, lo hace administrador y le pone una clave y una contraseña. Las últimas son de support-aws, y la última de todas, StopLogging, dice AccessDenied.](docs/images/everything-it-did.png)
+![Tabla de Splunk con las primeras llamadas del caso por orden, desde las del servidor de la web hasta el StopLogging de support-aws, que dice AccessDenied.](docs/images/everything-it-did.png)
 
-## Decisiones
+## Cómo funciona
 
 <picture>
   <source media="(min-width: 601px) and (prefers-color-scheme: dark)" srcset="docs/images/flow-es-dark.png">
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/flow-es-dark-mobile.png">
   <source media="(max-width: 600px)" srcset="docs/images/flow-es-light-mobile.png">
-  <img src="docs/images/flow-es-light.png" alt="CloudTrail dice qué se hace en AWS y con qué clave. La empresa escribe en el registro de claves para qué es cada una. Siete búsquedas leen lo que apunta CloudTrail, una de ellas con el registro al lado, y cada una deja una línea con un peso. Otra guarda la familia: qué clave o sesión salió de cuál. Un caso por robo suena cuando los pesos suman dos, y quien está de guardia decide y desactiva.">
+  <img src="docs/images/flow-es-light.png" alt="CloudTrail y el registro de claves llegan a siete búsquedas, cada una deja una línea con un peso y un caso por robo suena cuando los pesos suman dos.">
 </picture>
 
-### Registro de claves
-
-Una empresa pequeña tiene pocas claves, y alguien sabe para qué es cada una. Eso se escribe en un archivo:
+Primero apuntas para qué es cada clave en [un CSV](app/lookups/key_register.csv). Con cientos de claves yo no lo haría así:
 
 ```csv
 access_key_id,iam_user,job,services,fixed_place
@@ -72,78 +64,41 @@ AKIAWEBPHOTOSEXAMPLE,web-photos,The website saves customers' photos,s3,yes
 AKIASPAREKEYSEXAMPLE,old-invoices,decoy,,no
 ```
 
-La clave de las fotos se tiene que usar desde el servidor de la web y solo para archivos. Si alguien la usa desde otra dirección, el aviso suena a la primera. Si le pide a AWS otra cosa, es una señal más débil y hace falta otra para que suene. No hay que pasar semanas aprendiendo qué es lo normal.
+La de las fotos solo se usa desde el servidor de la web, que también se apunta, y desde otra dirección suena a la primera. Así no hay que pasar semanas aprendiendo qué es lo normal. La otra es un señuelo que no usa ningún programa.
 
-La segunda clave es un señuelo. No la usa ningún programa, así que no hay ningún buen motivo para probarla.
-
-A cambio, hay que mantener el archivo al día, y con cientos de claves no lo haría así.
-
-[`app/lookups/key_register.csv`](app/lookups/key_register.csv)
-
-### Un aviso por robo
-
-El robo de arriba hace saltar cinco de las siete búsquedas. Si cada una mandara su mensaje, quien está de guardia tendría que deducir que todos hablan de lo mismo.
-
-Por eso las búsquedas no mandan mensajes. Cada una deja una línea en un índice, con un peso de 1 o de 2. El aviso suena cuando las líneas de un mismo robo suman dos: una señal fuerte basta, y una débil necesita otra de distinta clase. Vuelve a sonar si pasa algo de otra clase, y cada cuatro horas mientras el robo sigue.
-
-[`alerts/one-case-per-theft`](alerts/one-case-per-theft)
-
-### Claves creadas con otras claves
-
-Cuando una clave crea otra, CloudTrail apunta las dos. Una búsqueda guarda la lista de qué clave o sesión salió de cuál, y el aviso la recorre hacia atrás hasta la clave robada. Así, lo que hace `support-aws` en Sídney sale en el caso de la clave de las fotos.
-
-En 2018 Splunk preparó un robo en una empresa inventada, para una competición, y más tarde publicó los registros. De las 646 llamadas de ese caso, la clave filtrada solo hizo 9. Las otras 637 son de la sesión que el ladrón pidió con ella, y un aviso que solo mirara la clave no las vería.
-
-[`family`](family)
-
-### Eventos que llegan tarde
-
-CloudTrail tarda unos cinco minutos en entregar un evento, y a veces bastante más. Una búsqueda que pregunta «qué ha pasado en los últimos diez minutos» se pierde los que llegan tarde. Estas preguntan qué ha llegado a Splunk en los últimos diez («mirando por ahí», en la última hora), aunque pasara hasta una semana antes.
-
-[`app/default/macros.conf`](app/default/macros.conf)
-
-## Búsquedas
+Cada cinco minutos se lanzan siete búsquedas y cada una deja una línea con un peso de 1 o 2. Cuando las señales distintas de un robo suman dos suena [un solo aviso](alerts/one-case-per-theft), porque el robo de arriba hace saltar cinco y serían cinco mensajes para lo mismo. Con una señal fuerte basta. Una débil necesita otra distinta.
 
 | Búsqueda | Qué detecta |
 |---|---|
-| [Fuera de su trabajo](signals/outside-its-job) | Una clave usada desde otro sitio o para otra cosa, el señuelo, o una clave que nadie apuntó |
-| [La han encontrado otros](signals/found-by-others) | AWS ha encontrado la clave en público, o GitHub la ha encontrado en un repositorio y ha probado si funciona |
-| [Mirando por ahí](signals/looking-around) | Muchas preguntas distintas en una hora, o muchos rechazos distintos |
-| [Una entrada nueva](signals/new-way-in) | Alguien que no está en la lista de administradores crea un usuario, una clave, una contraseña o un rol, cambia los permisos de alguno, o pide una sesión con `GetSessionToken` o `GetFederationToken` |
+| [Fuera de su trabajo](signals/outside-its-job) | El señuelo, una clave que nadie apuntó, o una usada desde otro sitio o para otra cosa |
+| [La han encontrado otros](signals/found-by-others) | AWS o GitHub han encontrado la clave |
 | [Han tocado los registros](signals/logs-off) | CloudTrail o GuardDuty parado, borrado o cambiado |
+| [Mirando por ahí](signals/looking-around) | Muchas preguntas o rechazos distintos en una hora |
+| [Una entrada nueva](signals/new-way-in) | Alguien que no es administrador crea usuarios, claves o roles, o pide una sesión |
 | [Algo que nunca usamos](signals/never-used-here) | Un cambio en un servicio o una región donde la empresa no tiene nada |
-| [Todavía no ha terminado](signals/not-over-yet) | Algo que salió de la clave sigue funcionando después de desactivarla |
+| [Todavía no ha terminado](signals/not-over-yet) | Algo que salió de la clave funciona después de desactivarla |
 
-Pesan 2 el señuelo, una clave usada desde otro sitio, una clave que han encontrado otros, los registros tocados y una clave del usuario root que nadie ha apuntado en `key_register.csv`. «Todavía no ha terminado» pesa 2 si las demás señales de esa clave en los últimos 30 días suman dos, y 1 si no, porque un cambio de clave normal también deja sesiones abiertas. Todo lo demás pesa 1.
+Según mis cuentas, el primer aviso debería llegar unos diez minutos después de la primera llamada del ladrón. Luego se calla cuatro horas para las mismas señales de la misma clave. Antes eran siete días, y si sonaba el lunes por error, el jueves te podían robar y no decía nada. También hay [otro aviso](alerts/logs-went-quiet) para cuando el último registro tiene más de una hora.
 
-La carpeta de cada búsqueda dice cuándo se puede equivocar y sus técnicas de MITRE ATT&CK, y tiene los casos con los que se prueba. Aparte de estas, [otro aviso](alerts/logs-went-quiet) suena cuando el evento más reciente tiene más de una hora, porque entonces las búsquedas tampoco ven nada.
+### Las claves que salen de otras
 
-## Pruebas
+Cuando una clave crea otra, CloudTrail apunta las dos. En [`family`](family) se guarda cuál salió de cuál y el aviso sube por esa lista hasta la robada, y por eso lo que hace `support-aws` en Sídney sale en el caso de la clave de las fotos. En el robo que preparó Splunk, que es de 2018, la clave filtrada solo hizo 9 de las 646 llamadas y las demás son de la sesión que pidieron con ella.
 
-Las pruebas se ejecutan con cada cambio, en una máquina limpia. Usan Splunk Enterprise 10.4.6, menos la de la última fila, que no lo necesita. El robo de 2018 es una descarga de 335 MB, así que ese solo se prueba cuando un cambio llega a `main` y una vez al mes:
+Esta búsqueda tuvo un fallo que las pruebas no vieron. Cuando una llamada sale bien, el complemento de Splunk para AWS escribe `success` en el campo del error, la búsqueda se creía que era un error y con registros de verdad la lista habría salido vacía.
 
-| Qué se comprueba | Cómo |
-|---|---|
-| Cada búsqueda | [161 casos inventados](tests/test_searches.py), de robos y de días normales. Tiene que ver lo que le toca y nada más |
-| Las propias pruebas | [169 errores hechos a propósito](tests/spoil.py), de uno en uno, como un nombre que falta en una lista o un límite demasiado alto. Alguna prueba tiene que darse cuenta de cada uno |
-| La app entera, de principio a fin | [Dos robos a la vez](tests/test_theft.py), el de arriba y alguien que prueba el señuelo, en mitad de un día normal. Splunk lanza solo cada búsqueda a su hora, con la app tal y como se instala. Los avisos tienen que salir de Splunk, un caso por cada robo, sin repetirse ni mencionar a nadie más |
-| Registros de otras cuentas | Cuatro de las siete búsquedas pasan por [18.298 eventos](tests/outside.json) que publica Splunk de sus propias cuentas de prueba, sin saber nada de esas cuentas |
-| Un robo que preparó otro | [Boss of the SOC v3](tests/test_bots.py), la competición de 2018. Pasan por él seis de las siete búsquedas, todas menos «algo que nunca usamos». Sale un solo caso, el de la clave filtrada |
-| La forma de los eventos inventados | [Comparados campo por campo](tests/test_shapes.py) con registros reales publicados por Splunk y Datadog. Lo que no sale en esos registros está [en una lista](tests/shapes.json). Los nombres de las llamadas se comprueban con los que publica AWS |
+## Lo que no ve
 
-Antes de pasar los registros de 2018 tuve que añadir una línea al registro de claves, la de la clave con la que el propio Splunk lee la cuenta. Sin ella sale un segundo caso, falso.
+Si el ladrón solo copia o borra las fotos no suena nada, porque CloudTrail no lo apunta si no lo pagas aparte. Un robo desde el propio servidor de la web parece normal, y uno con una clave sin sitio fijo, como la de GitHub Actions, también si solo hace lo de siempre. Con una sesión robada sin su clave, por ejemplo del navegador, nota mucho menos.
 
-En los otros registros de Splunk, «mirando por ahí» señaló dos escáneres de seguridad, como debía, y también a un administrador que estaba montando un laboratorio con Terraform. «Una entrada nueva» señaló a todos los que creaban claves, porque nadie le había dicho quiénes eran los administradores. Cada una de esas señales pesa 1, pero una empresa real tendría que rellenar sus listas y ajustar los límites. No sé cada cuánto se equivocaría allí, y los eventos inventados solo cubren los casos que se me ocurrieron.
+Es para una sola cuenta de AWS y no mira IAM Identity Center ni el bucket donde CloudTrail deja los archivos. Un usuario creado con CloudFormation, o desde un servidor con un rol que ya tenías, abre un caso aparte.
+
+Tampoco desactiva nada por su cuenta, las órdenes las tiene que lanzar alguien, porque si te equivocas de clave paras la web.
+
+Si hoy no tienes nada vigilando la cuenta yo empezaría por GuardDuty, que se enciende con unos clics y también [junta varias señales de una clave robada](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-attack-sequence-finding-types.html).
 
 ## Usarlo
 
-Hace falta Splunk Enterprise y que ya le llegue CloudTrail, por ejemplo con el Splunk Add-on for AWS. Si nadie lo ha cambiado, Splunk solo lee los campos de los primeros 5.000 caracteres de cada evento y no avisa de que falta el resto. Sube antes ese límite: [este es el que usan las pruebas](tests/lab/default/limits.conf).
-
-1. Cambia los tres primeros ajustes de [`macros.conf`](app/default/macros.conf): dónde está CloudTrail, quién administra los usuarios (también quien esté de guardia) y cuánto puede durar un silencio. A un administrador que trabaja con una clave fija solo se le reconoce desde los sitios apuntados en `key_places.csv`.
-2. Rellena tres archivos de [`app/lookups`](app/lookups): `key_register.csv` (tus claves), `key_places.csv` (desde dónde se usan) y `what_we_use.csv` (los servicios que usas y en qué región). Antes de que una clave empiece a usar un servicio nuevo, apúntalo en el primer archivo y en el tercero. Si no, sonará el aviso cuando esa clave cambie algo allí.
-3. Crea el índice `key_watch`, instala la carpeta `app` con el nombre `key_watch` y elige a dónde van sus dos avisos: **One case per theft** (un caso por robo) y **The logs went quiet** (los registros se han callado). Hasta que lo hagas, solo salen en la lista de alertas de Splunk. Si más adelante instalas la app otra vez, conserva el `lookups/key_family.csv` que hay en el servidor, porque recuerda qué clave salió de cuál.
-
-Para verlo funcionar sin AWS hace falta Docker en Linux con un procesador Intel o AMD, Python 3.11 o más nuevo, y pipx. Solo lo he probado en Ubuntu. **`start.sh` acepta en tu nombre la licencia de Splunk y sus [condiciones generales](https://www.splunk.com/en_us/legal/splunk-general-terms.html)**, así que léelas antes:
+Para probarlo sin AWS hacen falta Ubuntu en Intel o AMD, Docker, Python 3.11 o más nuevo y pipx. **`start.sh` acepta en tu nombre la licencia de Splunk y sus [condiciones generales](https://www.splunk.com/en_us/legal/splunk-general-terms.html).**
 
 ```bash
 git clone https://github.com/fernandoirun/stolen-aws-keys
@@ -153,32 +108,24 @@ export SPLUNK_PASSWORD='una-que-te-inventes'
 pipx run --spec pytest pytest tests/test_theft.py
 ```
 
-Tarda unos veinte minutos. Después el caso está en `http://localhost:8000`, en la app Key Watch, con el usuario `admin`.
+Tarda unos veinte minutos y el caso queda en `http://localhost:8000`, en la app Key Watch, con el usuario `admin`.
 
-## Límites
+Para instalarlo en tu Splunk, que tiene que ser Enterprise, ya le tiene que llegar CloudTrail. Antes de nada sube [este límite](tests/lab/default/limits.conf), porque de fábrica solo lee los campos de los primeros 5.000 caracteres de cada evento y no avisa.
 
-La app está hecha para una sola cuenta de AWS. Solo compara nombres, así que si en otra cuenta hay un usuario que se llama igual que uno de tus administradores, lo toma por el administrador. No desactiva nada por su cuenta. Las órdenes las tiene que ejecutar alguien, porque desactivar la clave que no es deja la web parada.
+1. En [`macros.conf`](app/default/macros.conf) cambia dónde está CloudTrail, quién administra los usuarios (también quien esté de guardia) y cuánto puede durar un silencio.
+2. En [`app/lookups`](app/lookups) rellena `key_register.csv` con tus claves, `key_places.csv` con los sitios desde donde se usan y `what_we_use.csv` con tus servicios y regiones. Si una clave va a usar un servicio nuevo, apúntalo antes en el primero y en el tercero.
+3. Crea el índice `key_watch`, instala la carpeta `app` con el nombre `key_watch` y elige a dónde van los avisos **One case per theft** y **The logs went quiet**. Si la reinstalas, conserva el `lookups/key_family.csv` del servidor.
 
-A la app se le escapan estas cosas:
+## Pruebas
 
-- Lo que pasa con cada archivo. CloudTrail no apunta quién lee o borra cada archivo de S3, ni quién manda cada correo, si no se paga aparte. Si el ladrón solo copia o borra las fotos, la app no dice nada.
-- Un robo desde el mismo sitio. Si entran en el servidor de la web y usan allí su clave, para archivos, todo parece normal. Pasa lo mismo si [falsifican su dirección](https://www.hunters.security/en/blog/hunters-research-detecting-obfuscated-attacker-ip-in-aws) desde una red de AWS suya, o si la clave no tiene un sitio fijo, como la que usa GitHub Actions.
-- El mismo tipo de cosa con la misma clave en las cuatro horas siguientes a un aviso, aunque ese aviso fuera falso.
-- Señales de un mismo robo separadas por más de siete días. Además, a los 90 días olvida qué clave salió de cuál, y «todavía no ha terminado» solo mira las claves desactivadas en los últimos 30.
-- Los cambios en el bucket donde CloudTrail deja los archivos. Los cambios en el propio CloudTrail sí los nota.
-- IAM Identity Center. Quien se añade ahí puede entrar en la cuenta, y ninguna búsqueda mira ese servicio.
-- Lo que pasa después de parar los registros. Detecta que los han parado, pero lo que viene después hay que buscarlo en AWS. La guía dice cómo.
+Con cada cambio la CI arranca un Splunk Enterprise 10.4.6 limpio y pasa [161 casos inventados](tests/test_searches.py), de robos y de días normales, y [una pasada entera](tests/test_theft.py) con dos robos a la vez. Además [estropea las búsquedas a propósito](tests/spoil.py), con 169 errores de uno en uno, y cada vez tiene que fallar alguna prueba.
 
-Algunas cosas acaban en un caso que no es el suyo. La app va de cada clave a la que la creó, ocho pasos como mucho. Si el ladrón crea un usuario con CloudFormation, o desde una función o un servidor que usa un rol que ya tenías, ese usuario empieza un caso propio. Si un programa que no está en la lista de administradores crea un rol o una contraseña, y el ladrón lo cambia después, sigue a nombre de ese programa. Pasa lo mismo con una clave vieja tuya que el ladrón vuelve a activar, porque no salió de la robada. La guía dice cómo buscar estas dos últimas cosas.
+Del [robo de 2018](tests/test_bots.py) sale un solo caso, el de la clave filtrada, aunque antes tuve que apuntar la clave con la que el propio Splunk lee la cuenta, que salía como otro.
 
-También ve menos cuando roban una sesión sin su clave, del navegador de alguien o de un servidor. Desde dónde se usa y cuántas cosas distintas pregunta solo se mira en las claves fijas, las que empiezan por `AKIA`. En una sesión solo se notan los rechazos, los usuarios y claves nuevos, los registros y los servicios que nunca usas. Lo que crea la sesión de navegador de un administrador se toma como trabajo suyo.
-
-Si tienes una cuenta de AWS y nada que la vigile, empieza por GuardDuty, que es de Amazon y se enciende con unos clics. También [junta varias señales de una misma clave robada](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-attack-sequence-finding-types.html). Esta app tiene en cuenta para qué es cada una de tus claves, y te da la lista de claves, contraseñas, sesiones y roles que han salido de la robada, con la orden que hay que ejecutar para cada uno. Si un programa está dentro de AWS o en GitHub Actions, puede usar un rol en vez de una clave.
-
-Hay colecciones de reglas más grandes para esto, de [Splunk](https://github.com/splunk/security_content), [Elastic](https://github.com/elastic/detection-rules), [Sigma](https://github.com/SigmaHQ/sigma), [Panther](https://github.com/panther-labs/panther-analysis) y [Datadog](https://docs.datadoghq.com/security/default_rules/). Además cubren muchos otros ataques que esta app no mira.
+No sé cada cuánto se equivocaría «mirando por ahí» en una empresa real. En [18.298 eventos](tests/outside.json) de las cuentas de prueba de Splunk señaló dos escáneres de seguridad y también a un administrador que montaba un laboratorio con Terraform.
 
 ## Quién lo ha hecho
 
-[Fernando Irún](https://github.com/fernandoirun). Hice siete meses de prácticas en seguridad en la nube, y construyo agentes y automatizaciones para empresas pequeñas en [Legium](https://legium.studio). Nada de aquí sale de esas prácticas: todo es de documentación pública y de informes publicados.
+[Fernando Irún](https://github.com/fernandoirun). Hice siete meses de prácticas entre seguridad en la nube y el SOC, y nada de esto sale de allí. Ahora construyo agentes y automatizaciones para empresas pequeñas en [Legium](https://legium.studio).
 
-Licencia MIT. Los iconos de los dibujos son de [Lucide](https://lucide.dev) (licencia ISC). Splunk es una marca registrada de Splunk LLC. Este proyecto es independiente y no está respaldado por Splunk ni por AWS.
+Licencia MIT. Los iconos son de [Lucide](https://lucide.dev) (licencia ISC). Splunk es una marca registrada de Splunk LLC, y ni Splunk ni AWS respaldan esto.
